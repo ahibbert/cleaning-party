@@ -460,7 +460,7 @@ final class PartyStore: ObservableObject {
         recordCurrent(completed: false)
         guard let party = active else { return }
         guard !party.work.isEmpty else { active = nil; lastSummary = nil; lastStickerAward = nil; save(local: false); return }
-        let session = PartySession(id: party.id, size: party.plan.size, targetSeconds: Double(party.plan.minutes * 60), elapsedSeconds: party.elapsed(at: now()), work: party.work, endedAt: now())
+        let session = PartySession(id: party.id, size: party.plan.size, targetSeconds: Double(party.plan.minutes * 60), elapsedSeconds: party.elapsed(at: now()), work: party.work, endedAt: now(), pointsAwarded: PartyLogic.sessionPoints(work: party.work))
         if !sessions.contains(where: { $0.id == session.id }) { sessions.append(session) }
         active = nil; lastSummary = session
         collections.reconcileSources(sessions: sessions, now: now())

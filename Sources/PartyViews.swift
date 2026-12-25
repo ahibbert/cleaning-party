@@ -349,6 +349,7 @@ struct CelebrationView: View {
     @Environment(\.partyReducedMotionForTesting) private var testReduceMotion
     @AppStorage(PartyLocalKeys.reduceMotion) private var appReduceMotion = false
     @AppStorage(PartyLocalKeys.quietRewards) private var quietRewards = false
+    @AppStorage(PartyLocalKeys.hidePoints) private var hidePoints = false
     private var reduceMotion: Bool { systemReduceMotion || testReduceMotion || appReduceMotion }
     @State private var appeared = false
     var body: some View {
@@ -364,7 +365,7 @@ struct CelebrationView: View {
                     }
                 }.partyCard()
                 ForEach(session.work) { work in Label("\(work.title) · \(work.completed ? "Done" : "Time given")", systemImage: work.completed ? "checkmark.circle.fill" : "heart.fill").frame(maxWidth: .infinity, alignment: .leading) }
-                Text("✦ \(session.pointsEarned) party points earned!").font(.headline).foregroundStyle(PartyTheme.coralText)
+                if !hidePoints { Text("✦ \(session.pointsEarned) party points earned!").font(.headline).foregroundStyle(PartyTheme.coralText) }
                 if let award = store.lastStickerAward, award.eventID == "party-" + session.id.uuidString,
                    let sticker = CollectionCatalog.sticker(award.stickerID) {
                     VStack(spacing: 10) {

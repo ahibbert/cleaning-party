@@ -44,6 +44,7 @@ struct StickerArtwork: View {
 
 struct CollectionView: View {
     @AppStorage(PartyLocalKeys.quietRewards) private var quietRewards = false
+    @AppStorage(PartyLocalKeys.hidePoints) private var hidePoints = false
     @State private var quietAcknowledgement: String?
     @EnvironmentObject private var store: PartyStore
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -59,7 +60,7 @@ struct CollectionView: View {
             VStack(alignment: .leading, spacing: 24) {
                 PartyHeading(eyebrow: "A little joy, collected", title: "Your party\nscrapbook.", subtitle: "A shared collection of little efforts. Every sticker stays yours.")
                 collectionSelector
-                pointsCard
+                if !hidePoints { pointsCard }
                 envelopes
                 if let quietAcknowledgement { Label(quietAcknowledgement, systemImage: "checkmark.circle.fill").font(.subheadline).accessibilityIdentifier("quietStickerAcknowledgement") }
                 favourites

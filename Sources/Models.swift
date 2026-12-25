@@ -8,6 +8,10 @@ enum PartyLocalKeys {
     static let quietRewards = "party.local.quietRewards"
     static let reduceMotion = "party.local.reduceMotion"
     static let reminderSound = "party.local.reminderSound"
+    static let hidePoints = "party.local.hidePoints"
+    static let welcomeBackShownFor = "party.local.welcomeBackShownFor"
+    static let setupCardDismissed = "party.local.setupCardDismissed"
+    static let reminderPausedUntil = "party.local.reminderPausedUntil"
 }
 
 enum TaskScope: String, Codable, CaseIterable, Sendable { case full, bite }
@@ -75,7 +79,15 @@ struct PartySession: Codable, Identifiable, Equatable {
     // Append-only correction records use the existing shared session type. Old snapshots
     // decode with nil; originals remain intact for conflict-free offline household merges.
     var correctedTimingID: UUID? = nil
-    var pointsEarned: Int { correctedTimingID == nil ? max(1, Int(ceil(elapsedSeconds / 60))) * 2 + work.filter(\.completed).count * 5 : 0 }
+    // Points frozen at session close under the 1.2.0 duration-free rule. Old
+    // sessions decode with nil and keep the legacy formula verbatim, so every
+    // existing lifetime total is identical on upgrade day.
+    var pointsAwarded: Int? = nil
+    var pointsEarned: Int {
+        if correctedTimingID != nil { return 0 }
+        if let pointsAwarded { return pointsAwarded }
+        return max(1, Int(ceil(elapsedSeconds / 60))) * 2 + work.filter(\.completed).count * 5
+    }
 }
 
 struct PartySettings: Codable, Equatable, Sendable {
@@ -149,8 +161,15 @@ enum PartyLogic {
                 if corrected.contains(value.id) { value.completed = false }
                 return value
             }
-            return PartySession(id: session.id, size: session.size, targetSeconds: session.targetSeconds, elapsedSeconds: session.elapsedSeconds, work: work, endedAt: session.endedAt)
+            return PartySession(id: session.id, size: session.size, targetSeconds: session.targetSeconds, elapsedSeconds: session.elapsedSeconds, work: work, endedAt: session.endedAt, pointsAwarded: session.pointsAwarded)
         }
+    }
+    /// The 1.2.0 points rule: points thank the work, never the duration.
+    /// 3 for giving any time, +5 per completed item, +2 per item given time
+    /// without completion ("time given" counts, as everywhere else here).
+    static func sessionPoints(work: [TaskTiming]) -> Int {
+        guard work.contains(where: { $0.completed || $0.durationSeconds > 0 }) else { return 0 }
+        return 3 + work.filter(\.completed).count * 5 + work.filter { !$0.completed && $0.durationSeconds > 0 }.count * 2
     }
     static func schedule(_ task: HouseholdTask, sessions: [PartySession], quickCompletions: [QuickCompletion] = [], now: Date) -> TaskSchedule {
         let latest = (effectiveSessions(sessions).flatMap(\.work).filter { $0.taskID == task.id && $0.scope == .full && $0.completed }.map(\.finishedAt) + quickCompletions.filter { $0.taskID == task.id }.map(\.completedAt)).max()

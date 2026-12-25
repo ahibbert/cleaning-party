@@ -88,6 +88,32 @@ final class PartyLogicTests: XCTestCase {
         let next = PartyLogic.schedule(task, sessions: [first, second, second], now: date.addingTimeInterval(86400)).nextSuggestedAt
         XCTAssertEqual(next, date.addingTimeInterval(8 * 86400))
     }
+    func testNewPointsRuleRewardsWorkNotDuration() {
+        let work = [timing(scope: .full, completed: true, duration: 60), timing(scope: .bite, completed: false, duration: 120)]
+        XCTAssertEqual(PartyLogic.sessionPoints(work: work), 3 + 5 + 2)
+        // Identical work at wildly different durations earns identically.
+        let slow = [timing(scope: .full, completed: true, duration: 3600), timing(scope: .bite, completed: false, duration: 2400)]
+        XCTAssertEqual(PartyLogic.sessionPoints(work: slow), PartyLogic.sessionPoints(work: work))
+        XCTAssertEqual(PartyLogic.sessionPoints(work: []), 0)
+        XCTAssertEqual(PartyLogic.sessionPoints(work: [timing(scope: .bite, completed: false, duration: 30)]), 3 + 2)
+        XCTAssertEqual(PartyLogic.sessionPoints(work: [timing(scope: .full, completed: true, duration: 0)]), 3 + 5)
+    }
+    func testLegacySessionsKeepLegacyPointsAndFrozenSessionsKeepTheirs() {
+        let legacy = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 600,
+            work: [timing(scope: .full, completed: true, duration: 300), timing(scope: .full, completed: true, duration: 240), timing(scope: .bite, completed: false, duration: 60)], endedAt: date)
+        XCTAssertNil(legacy.pointsAwarded)
+        XCTAssertEqual(legacy.pointsEarned, 10 * 2 + 2 * 5)
+        var frozen = legacy; frozen.pointsAwarded = 15
+        XCTAssertEqual(frozen.pointsEarned, 15)
+        var correction = legacy; correction.correctedTimingID = legacy.work[0].id; correction.pointsAwarded = 15
+        XCTAssertEqual(correction.pointsEarned, 0)
+        // A 1.1.0 payload (no pointsAwarded key) decodes with the legacy total.
+        let encoded = try! JSONEncoder().encode(legacy)
+        var json = try! JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+        json.removeValue(forKey: "pointsAwarded")
+        let decoded = try! JSONDecoder().decode(PartySession.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.pointsAwarded); XCTAssertEqual(decoded.pointsEarned, legacy.pointsEarned)
+    }
 }
 
 @MainActor
@@ -197,5 +223,34 @@ final class PartyStoreTests: XCTestCase {
         XCTAssertFalse(store.sessions.isEmpty)
         store.replaceHousehold(tasks: [], sessions: [], settings: PartySettings())
         XCTAssertTrue(store.tasks.isEmpty); XCTAssertTrue(store.sessions.isEmpty); XCTAssertNil(store.active); XCTAssertEqual(store.settings.audio, "Quiet")
+    }
+    func testFinishedSessionFreezesDurationFreePoints() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        var date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        store.upsert(HouseholdTask(id: "test", name: "Task", estimateMinutes: 5))
+        store.start(store.plan(size: .small, minutes: 5, mix: false, preferredID: "test"))
+        date = date.addingTimeInterval(1500) // 25 minutes on a 5-minute party: duration must not pay.
+        store.completeCurrent()
+        XCTAssertEqual(store.sessions.first?.pointsAwarded, 3 + 5)
+        XCTAssertEqual(store.sessions.first?.pointsEarned, 8)
+        XCTAssertEqual(store.points, 8)
+        let restored = PartyStore(fileURL: url, now: { date })
+        XCTAssertEqual(restored.sessions.first?.pointsAwarded, 8)
+        XCTAssertEqual(restored.points, 8)
+    }
+    func testLegacyHistoryTotalIsUnchangedByTheNewRule() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        func legacy(elapsed: TimeInterval, work: [TaskTiming]) -> PartySession {
+            PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: elapsed, work: work, endedAt: date)
+        }
+        let timingA = TaskTiming(taskID: "a", scope: .full, title: "A", completed: true, durationSeconds: 300, finishedAt: date)
+        let timingB = TaskTiming(taskID: "b", scope: .bite, title: "B", completed: false, durationSeconds: 61, finishedAt: date)
+        // Legacy totals: ceil(600/60)*2 + 5 = 25 and ceil(61/60)*2 + 5 = 9.
+        store.merge(tasks: [], sessions: [legacy(elapsed: 600, work: [timingA]), legacy(elapsed: 61, work: [timingA, timingB])], settings: nil)
+        XCTAssertEqual(store.points, 25 + 9)
+        XCTAssertEqual(PartyStore(fileURL: url, now: { date }).points, 34)
     }
 }
