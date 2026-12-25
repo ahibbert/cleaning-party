@@ -36,9 +36,22 @@ struct PartyHomeView: View {
     private var size: PartySize { store.planning.size }
     private var minutes: Int { store.planning.minutes }
     private var lightEffort: Bool { store.planning.lightEffortOnly }
+    private var capacity: CapacityMode { store.planning.capacityMode }
     private var mix: Bool { store.planning.mix }
     @State private var editingSmallTask: HouseholdTask?
     @State private var browsing = false
+    @State private var showSetupSheet = false
+    @AppStorage(PartyLocalKeys.welcomeBackShownFor) private var welcomeBackShownFor = 0.0
+    @AppStorage(PartyLocalKeys.setupCardDismissed) private var setupCardDismissed = false
+    @AppStorage(PartyLocalKeys.setupCompleted) private var setupCompleted = false
+
+    private var showWelcomeBack: Bool {
+        guard store.isWelcomeBack, let last = store.meaningfulActivityAt else { return false }
+        return last.timeIntervalSince1970 > welcomeBackShownFor
+    }
+    private var showSetupCard: Bool {
+        store.meaningfulActivityAt != nil && !setupCompleted && !setupCardDismissed
+    }
 
     private var candidates: [PartyItem] { store.planningCandidates }
     private var effectiveMinutes: Int { minutes }
@@ -49,7 +62,8 @@ struct PartyHomeView: View {
     }
     private var continuation: PartyItem? {
         guard let item = store.continuation(size: size, minutes: effectiveMinutes),
-              !lightEffort || store.visibleTasks.first(where: { $0.id == item.taskID })?.effort == .lightPhysical
+              let task = store.visibleTasks.first(where: { $0.id == item.taskID }),
+              PartyLogic.capacityAllows(task, mode: capacity)
         else { return nil }
         return item
     }
@@ -61,6 +75,8 @@ struct PartyHomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         GroupHomeResumeSection()
+                        if showWelcomeBack { welcomeBackCard }
+                        if showSetupCard { setupCard }
                         ViewThatFits(in: .horizontal) {
                           HStack(alignment: .top) {
                             PartyHeading(eyebrow: "Cleaning Party", title: "Hey, you.\nReady to party?", subtitle: "Little efforts make a lovely home.", showsBrandMark: true)
@@ -78,8 +94,13 @@ struct PartyHomeView: View {
                                 ForEach(size.minutes, id: \.self) { Text("\($0) min").tag($0) }
                             }.pickerStyle(.segmented)
                         } else { Text("About \(minutes) minutes").font(.subheadline).foregroundStyle(.secondary) }
-                        if size == .big && !lightEffort { Toggle("A mix of small jobs", isOn: Binding(get: { mix }, set: { store.setPlanningMix($0) })).font(.headline) }
-                        Toggle("Light physical effort", isOn: Binding(get: { lightEffort }, set: { store.setLightEffortOnly($0) })).accessibilityIdentifier("lightEffortFilter")
+                        if size == .big && capacity == .any { Toggle("A mix of small jobs", isOn: Binding(get: { mix }, set: { store.setPlanningMix($0) })).font(.headline) }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Right now, I can do…").font(.headline)
+                            Picker("Right now, I can do…", selection: Binding(get: { capacity }, set: { store.setCapacityMode($0) })) {
+                                ForEach(CapacityMode.allCases, id: \.self) { Text($0.title).tag($0) }
+                            }.pickerStyle(.segmented).accessibilityIdentifier("capacityPicker")
+                        }
                         if let item = suggestion {
                             suggestionCard(item)
                             if mix {
@@ -95,8 +116,10 @@ struct PartyHomeView: View {
                                 .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
                                 .accessibilityIdentifier("browseTasks")
                             Button("Start a smaller piece · \(item.title)") { makeSmaller(item) }.frame(minHeight: 44).accessibilityIdentifier("makeSmaller")
+                            Button("Just one small thing · 2 minutes") { _ = store.startSmallestThing() }
+                                .font(.headline).frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("startSmallestThing")
                         } else {
-                            VStack(alignment: .leading, spacing: 12) { Text("No piece fits this choice yet. Try another duration or edit a small piece in Tasks."); if lightEffort { Button("Show all effort levels") { store.setLightEffortOnly(false) } } }.partyCard()
+                            VStack(alignment: .leading, spacing: 12) { Text("No piece fits this choice yet. Try another duration or edit a small piece in Tasks."); if capacity != .any { Button("Show all effort levels") { store.setCapacityMode(.any) } } }.partyCard()
                         }
                         DisclosureGroup("Timer and comfort settings") {
                             NavigationLink("Your pace and senses") { Form { PersonalPartyPreferencesSection() }.navigationTitle("Your pace") }
@@ -127,6 +150,45 @@ struct PartyHomeView: View {
                 }
             }
             .sheet(item: $editingSmallTask) { task in NavigationStack { TaskEditorView(task: task) } }
+            .sheet(isPresented: $showSetupSheet) { PartyWelcomeView { showSetupSheet = false } }
+    }
+
+    private var welcomeBackCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                Text("Welcome back.").font(.title3.bold())
+                Spacer()
+                Button { markWelcomeBackShown() } label: { Image(systemName: "xmark") }
+                    .frame(minWidth: 44, minHeight: 44).accessibilityLabel("Dismiss")
+            }
+            Text("No catching up. Just one small thing, if you'd like it.").font(.subheadline)
+            if let bite = store.welcomeBackBite {
+                Text(bite.title).font(.headline)
+                Button("Start this small piece") {
+                    markWelcomeBackShown()
+                    store.start(PartyPlan(size: .small, minutes: bite.estimateMinutes <= 2 ? 2 : 5, items: [bite]))
+                }.font(.headline).frame(minHeight: 44).accessibilityIdentifier("welcomeBackStart")
+                Button("Choose something else") { markWelcomeBackShown(); browsing = true }
+                    .font(.headline).frame(minHeight: 44).accessibilityIdentifier("welcomeBackBrowse")
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading).partyCard()
+    }
+
+    private func markWelcomeBackShown() {
+        if let last = store.meaningfulActivityAt { welcomeBackShownFor = last.timeIntervalSince1970 }
+    }
+
+    private var setupCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                Text("Want to make this place more yours?").font(.headline)
+                Spacer()
+                Button { setupCardDismissed = true } label: { Image(systemName: "xmark") }
+                    .frame(minWidth: 44, minHeight: 44).accessibilityLabel("Dismiss")
+            }
+            Button("Set up my home →") { showSetupSheet = true }
+                .font(.headline).frame(minHeight: 44).accessibilityIdentifier("homeSetupCard")
+        }.frame(maxWidth: .infinity, alignment: .leading).partyCard()
     }
 
     private func makeSmaller(_ item: PartyItem) {
@@ -276,6 +338,7 @@ struct ActivePartyView: View {
                             if clock == PartyClockPresentation.quiet.rawValue { Button(showingTime ? "Hide time" : "Show time") { showingTime.toggle() }.frame(minHeight: 44) }
                             if remaining <= 0 && !party.budgetPromptAcknowledged {
                                 Text("Your chosen time is here. Finish here or keep going — either is welcome.").font(.headline)
+                                Button("Finish here") { store.finish() }.buttonStyle(PartyButtonStyle()).frame(minHeight: 44).accessibilityIdentifier("finishAtBudget")
                                 Button("Keep going") { store.acknowledgeBudgetPrompt() }.frame(minHeight: 44).accessibilityIdentifier("keepGoing")
                             }
                         }.padding(24).frame(maxWidth: .infinity).background(PartyTheme.yellow.opacity(0.6), in: RoundedRectangle(cornerRadius: 28))

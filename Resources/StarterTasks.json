@@ -322,7 +322,7 @@
     "stoppingPoint": "Leave a clear handoff for the next stage.",
     "biteFirstAction": "Move one load one stage.",
     "biteStoppingPoint": "Move one load one stage.",
-    "effort": "lightPhysical",
+    "effort": "worksSeated",
     "tags": []
   }
 ]

@@ -132,7 +132,7 @@ struct PartyWelcomeView: View {
                 Button("Set up my first party", action: begin)
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("welcome-setup")
             }
-            Button("Quick start", action: onFinish)
+            Button("Quick start") { _ = store.quickStartFirstParty(); onFinish() }
                 .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityIdentifier("start-local")
             Link("Privacy policy", destination: PartyPublicLinks.privacy).font(.footnote).frame(minHeight: 44)
@@ -283,6 +283,7 @@ struct PartyWelcomeView: View {
         store.setPartySize(partySize)
         store.setPartyMinutes(minutes)
         store.setLightEffortOnly(lightEffort)
+        UserDefaults.standard.set(true, forKey: PartyLocalKeys.setupCompleted)
         savedSize = partySize.rawValue
         savedMinutes = minutes
         savedClock = clock

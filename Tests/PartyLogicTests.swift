@@ -114,6 +114,71 @@ final class PartyLogicTests: XCTestCase {
         let decoded = try! JSONDecoder().decode(PartySession.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertNil(decoded.pointsAwarded); XCTAssertEqual(decoded.pointsEarned, legacy.pointsEarned)
     }
+    func testUnknownEffortStaysEligibleUnderEffortFilters() {
+        func effortTask(_ id: String, _ effort: TaskEffort) -> HouseholdTask {
+            var task = HouseholdTask(id: id, name: id, estimateMinutes: 5, biteEstimateMinutes: 2)
+            task.effort = effort
+            return task
+        }
+        let tasks = [effortTask("unknown", .unknown), effortTask("light", .lightPhysical), effortTask("decisions", .decisionMaking), effortTask("seated", .worksSeated)]
+        let light = PartyLogic.candidates(tasks: tasks, sessions: [], size: .small, minutes: 5, now: date, effort: .lightPhysical)
+        XCTAssertEqual(Set(light.map(\.taskID)), ["unknown", "light"])
+        let seated = PartyLogic.candidates(tasks: tasks, sessions: [], size: .small, minutes: 5, now: date, effort: .worksSeated)
+        XCTAssertEqual(Set(seated.map(\.taskID)), ["unknown", "seated"])
+        let all = PartyLogic.candidates(tasks: tasks, sessions: [], size: .small, minutes: 5, now: date)
+        XCTAssertEqual(Set(all.map(\.taskID)), ["unknown", "light", "decisions", "seated"])
+    }
+    func testCapacityModesFilterByDemandNotByTagCompleteness() {
+        func effortTask(_ id: String, _ effort: TaskEffort) -> HouseholdTask {
+            var task = HouseholdTask(id: id, name: id); task.effort = effort; return task
+        }
+        let unknown = effortTask("u", .unknown), light = effortTask("l", .lightPhysical),
+            seated = effortTask("s", .worksSeated), decisions = effortTask("d", .decisionMaking)
+        for task in [unknown, light, seated, decisions] { XCTAssertTrue(PartyLogic.capacityAllows(task, mode: .any)) }
+        XCTAssertTrue(PartyLogic.capacityAllows(unknown, mode: .light)); XCTAssertTrue(PartyLogic.capacityAllows(light, mode: .light))
+        XCTAssertFalse(PartyLogic.capacityAllows(seated, mode: .light)); XCTAssertFalse(PartyLogic.capacityAllows(decisions, mode: .light))
+        XCTAssertTrue(PartyLogic.capacityAllows(unknown, mode: .seated)); XCTAssertTrue(PartyLogic.capacityAllows(seated, mode: .seated))
+        XCTAssertFalse(PartyLogic.capacityAllows(light, mode: .seated)); XCTAssertFalse(PartyLogic.capacityAllows(decisions, mode: .seated))
+        XCTAssertTrue(PartyLogic.capacityAllows(unknown, mode: .lowDecisions)); XCTAssertTrue(PartyLogic.capacityAllows(light, mode: .lowDecisions))
+        XCTAssertTrue(PartyLogic.capacityAllows(seated, mode: .lowDecisions)); XCTAssertFalse(PartyLogic.capacityAllows(decisions, mode: .lowDecisions))
+    }
+    func testReturnStateNeedsASevenDayLapseAfterRealActivity() {
+        let past = session([timing(scope: .full, completed: true, duration: 60)])
+        XCTAssertEqual(PartyLogic.returnState(sessions: [], now: date), .normal)
+        XCTAssertEqual(PartyLogic.returnState(sessions: [past], now: date.addingTimeInterval(6 * 86400)), .normal)
+        XCTAssertEqual(PartyLogic.returnState(sessions: [past], now: date.addingTimeInterval(7 * 86400)), .welcomeBack)
+        XCTAssertEqual(PartyLogic.returnState(sessions: [past], now: date.addingTimeInterval(30 * 86400)), .welcomeBack)
+        // Fresh activity after the lapse resets the clock.
+        let recent = QuickCompletion(id: UUID(), taskID: "a", title: "A", completedAt: date.addingTimeInterval(6.5 * 86400), undoneCompletionID: nil)
+        XCTAssertEqual(PartyLogic.returnState(sessions: [past], quickCompletions: [recent], now: date.addingTimeInterval(7 * 86400)), .normal)
+    }
+    func testDefaultBiteItemUsesOwnFieldsOrTheGentleDefaults() {
+        var bare = HouseholdTask(id: "bare", name: "Bare")
+        let fallback = PartyLogic.defaultBiteItem(for: bare, sessions: [])
+        XCTAssertEqual(fallback.title, "Put one reachable item away")
+        XCTAssertEqual(fallback.scope, .bite)
+        XCTAssertEqual(fallback.estimateMinutes, 2)
+        XCTAssertEqual(fallback.steps, ["Choose one reachable item with a home.", "Put it in that home."])
+        XCTAssertEqual(fallback.firstAction, "Choose one reachable item with a home.")
+        XCTAssertEqual(fallback.stoppingPoint, "That one item is put away.")
+        bare.smallTitle = "One small piece"; bare.smallSteps = ["Do the piece."]; bare.biteEstimateMinutes = 4
+        let own = PartyLogic.defaultBiteItem(for: bare, sessions: [])
+        XCTAssertEqual(own.title, "One small piece")
+        XCTAssertEqual(own.estimateMinutes, 4)
+        XCTAssertEqual(own.steps, ["Do the piece."])
+    }
+    func testPlanningStateWithoutCapacityDecodesFromTheLegacyFlag() throws {
+        let legacy = PartyPlanningState(size: .small, minutes: 5, lightEffortOnly: true)
+        let encoded = try JSONEncoder().encode(legacy)
+        var json = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+        json.removeValue(forKey: "capacityRaw")
+        let decoded = try JSONDecoder().decode(PartyPlanningState.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(decoded.capacityMode, .light)
+        var seated = decoded; seated.capacityMode = .seated
+        XCTAssertEqual(seated.capacityRaw, "seated"); XCTAssertFalse(seated.lightEffortOnly)
+        seated.capacityMode = .light
+        XCTAssertTrue(seated.lightEffortOnly)
+    }
 }
 
 @MainActor
@@ -252,5 +317,53 @@ final class PartyStoreTests: XCTestCase {
         store.merge(tasks: [], sessions: [legacy(elapsed: 600, work: [timingA]), legacy(elapsed: 61, work: [timingA, timingB])], settings: nil)
         XCTAssertEqual(store.points, 25 + 9)
         XCTAssertEqual(PartyStore(fileURL: url, now: { date }).points, 34)
+    }
+    func testQuickStartFirstPartyStartsTheTopSuggestion() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        XCTAssertTrue(store.quickStartFirstParty())
+        XCTAssertNotNil(store.active)
+        XCTAssertEqual(store.active?.plan.items.count, 1)
+        XCTAssertEqual(store.active?.plan.minutes, 5)
+        XCTAssertEqual(store.active?.plan.items.first?.taskID, store.candidates(size: .small, minutes: 5).first?.taskID)
+    }
+    func testQuickStartWithNoTasksFallsBackWithoutStarting() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        store.replaceHousehold(tasks: [], sessions: [], settings: PartySettings())
+        XCTAssertFalse(store.quickStartFirstParty())
+        XCTAssertNil(store.active)
+    }
+    func testStartSmallestThingStartsATwoMinuteBiteAndNeverTwice() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        XCTAssertTrue(store.startSmallestThing())
+        XCTAssertEqual(store.active?.plan.minutes, 2)
+        XCTAssertEqual(store.active?.plan.items.count, 1)
+        XCTAssertEqual(store.active?.plan.items.first?.scope, .bite)
+        XCTAssertLessThanOrEqual(store.active?.plan.items.first?.estimateMinutes ?? 99, 2)
+        XCTAssertFalse(store.startSmallestThing())
+    }
+    func testCapacityModeFiltersPlanningCandidatesAndSyncsTheLegacyFlag() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        let decisionIDs = Set(store.tasks.filter { $0.effort == .decisionMaking }.map(\.id))
+        XCTAssertFalse(decisionIDs.isEmpty)
+        store.setCapacityMode(.lowDecisions)
+        XCTAssertFalse(store.planningCandidates.isEmpty)
+        XCTAssertTrue(store.planningCandidates.allSatisfy { !decisionIDs.contains($0.taskID) })
+        store.setCapacityMode(.light)
+        XCTAssertTrue(store.planning.lightEffortOnly)
+        XCTAssertTrue(store.planningCandidates.allSatisfy { item in
+            store.tasks.first { $0.id == item.taskID }.map { $0.effort == .lightPhysical || $0.effort == .unknown } ?? false
+        })
+        store.setCapacityMode(.any)
+        XCTAssertFalse(store.planning.lightEffortOnly)
+        let restored = PartyStore(fileURL: url, now: { date })
+        XCTAssertEqual(restored.planning.capacityMode, .any)
     }
 }

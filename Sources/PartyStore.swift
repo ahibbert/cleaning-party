@@ -206,10 +206,9 @@ final class PartyStore: ObservableObject {
     func statistics(_ task: HouseholdTask, scope: TaskScope) -> TimingStatistics { PartyLogic.statistics(taskID: task.id, scope: scope, sessions: sessions, exclusions: timingExclusions) }
     func plan(size: PartySize, minutes: Int, mix: Bool, preferredID: String? = nil) -> PartyPlan { PartyLogic.plan(tasks: tasks, sessions: sessions, quickCompletions: effectiveQuickCompletions, size: size, minutes: minutes, mix: mix, preferredID: preferredID, now: now(), exclusions: timingExclusions, overrides: localPlanningOverrides) }
     private func planningCandidates(at date: Date) -> [PartyItem] {
-        PartyLogic.candidates(tasks: tasks, sessions: sessions, quickCompletions: effectiveQuickCompletions,
+        PartyLogic.candidates(tasks: tasks.filter { PartyLogic.capacityAllows($0, mode: planning.capacityMode) }, sessions: sessions, quickCompletions: effectiveQuickCompletions,
                               size: planning.size, minutes: planning.minutes, now: date,
-                              exclusions: timingExclusions, overrides: localPlanningOverrides,
-                              effort: planning.lightEffortOnly ? .lightPhysical : nil)
+                              exclusions: timingExclusions, overrides: localPlanningOverrides)
     }
     var planningCandidates: [PartyItem] { planningCandidates(at: now()) }
     private func selectedSuggestion(at date: Date) -> PartyItem? {
@@ -220,7 +219,7 @@ final class PartyStore: ObservableObject {
     var selectedSuggestion: PartyItem? { selectedSuggestion(at: now()) }
     private func currentPartyPlan(at date: Date) -> PartyPlan {
         let suggestion = selectedSuggestion(at: date)
-        if planning.mix && planning.size == .big && !planning.lightEffortOnly {
+        if planning.mix && planning.size == .big && planning.capacityMode == .any {
             let rankedMix = PartyLogic.plan(tasks: tasks, sessions: sessions, quickCompletions: effectiveQuickCompletions,
                                             size: planning.size, minutes: planning.minutes, mix: true,
                                             preferredID: suggestion?.taskID, now: date,
@@ -264,13 +263,21 @@ final class PartyStore: ObservableObject {
     func setLightEffortOnly(_ enabled: Bool) {
         guard active == nil, !persistenceBlocked, !lifecycleMutationBlocked, planning.lightEffortOnly != enabled else { return }
         planning.lightEffortOnly = enabled
+        planning.capacityRaw = (enabled ? CapacityMode.light : CapacityMode.any).rawValue
         if enabled { planning.mix = false }
+        clearPlanningSelectionIfInvalid()
+        commitPlanningChange()
+    }
+    func setCapacityMode(_ mode: CapacityMode) {
+        guard active == nil, !persistenceBlocked, !lifecycleMutationBlocked, planning.capacityMode != mode else { return }
+        planning.capacityMode = mode
+        if mode != .any { planning.mix = false }
         clearPlanningSelectionIfInvalid()
         commitPlanningChange()
     }
     func setPlanningMix(_ enabled: Bool) {
         guard active == nil, !persistenceBlocked, !lifecycleMutationBlocked else { return }
-        let valid = enabled && planning.size == .big && !planning.lightEffortOnly
+        let valid = enabled && planning.size == .big && planning.capacityMode == .any
         guard planning.mix != valid else { return }
         planning.mix = valid
         commitPlanningChange()
@@ -307,7 +314,7 @@ final class PartyStore: ObservableObject {
     }
     private func resolvedPlanningItem(taskID: String, scope: TaskScope) -> PartyItem? {
         guard let task = tasks.first(where: { $0.id == taskID && !$0.isDeleted }),
-              !planning.lightEffortOnly || task.effort == .lightPhysical else { return nil }
+              PartyLogic.capacityAllows(task, mode: planning.capacityMode) else { return nil }
         let item = PartyLogic.item(task, scope: scope, sessions: sessions, exclusions: timingExclusions, overrides: localPlanningOverrides)
         return item.estimateMinutes > 0 && item.estimateMinutes <= planning.minutes ? item : nil
     }
@@ -436,6 +443,35 @@ final class PartyStore: ObservableObject {
     func start(_ plan: PartyPlan) { guard !lifecycleMutationBlocked else { return };
         guard !persistenceBlocked, active == nil, !plan.items.isEmpty, plan.size.minutes.contains(plan.minutes), Set(plan.items.map(\.taskID)).count == plan.items.count, plan.items.allSatisfy({ item in item.estimateMinutes > 0 && tasks.contains(where: { $0.id == item.taskID && !$0.isDeleted }) }), plan.items.reduce(0, { $0 + $1.estimateMinutes }) <= plan.minutes else { return }
         let date = now(); active = ActiveParty(plan: plan, startedAt: date, resumedAt: date, collectionSetID: collections.preferences.selectedSetID); lastSummary = nil; lastStickerAward = nil; save(local: false)
+    }
+    /// Quick start from the welcome screen: begin a real small party with the
+    /// top suggestion right away. Returns false when nothing fits, so the
+    /// caller can fall back to simply landing on Home — never a dead end.
+    @discardableResult
+    func quickStartFirstParty() -> Bool {
+        guard active == nil, !lifecycleMutationBlocked, !persistenceBlocked else { return false }
+        if let item = candidates(size: .small, minutes: 5).first {
+            start(PartyPlan(size: .small, minutes: 5, items: [item]))
+        } else if let item = candidates(size: .small, minutes: 2).first {
+            start(PartyPlan(size: .small, minutes: 2, items: [item]))
+        }
+        return active != nil
+    }
+    /// The lowest-threshold start in the app: the top-ranked task's bite,
+    /// scoped to 2 minutes, started immediately — no editor, ever.
+    @discardableResult
+    func startSmallestThing() -> Bool {
+        guard active == nil, !lifecycleMutationBlocked, !persistenceBlocked else { return false }
+        guard let task = PartyLogic.ranked(tasks, sessions: sessions, quickCompletions: effectiveQuickCompletions, now: now()).first else { return false }
+        var bite = PartyLogic.defaultBiteItem(for: task, sessions: sessions, exclusions: timingExclusions, overrides: localPlanningOverrides)
+        if bite.estimateMinutes > 2 { bite.estimateMinutes = 2 }
+        start(PartyPlan(size: .small, minutes: 2, items: [bite]))
+        return active != nil
+    }
+    var isWelcomeBack: Bool { PartyLogic.returnState(sessions: sessions, quickCompletions: effectiveQuickCompletions, now: now()) == .welcomeBack }
+    var welcomeBackBite: PartyItem? {
+        PartyLogic.ranked(tasks, sessions: sessions, quickCompletions: effectiveQuickCompletions, now: now()).first
+            .map { PartyLogic.defaultBiteItem(for: $0, sessions: sessions, exclusions: timingExclusions, overrides: localPlanningOverrides) }
     }
     func togglePause() { guard let party = active else { return }; setPaused(!party.paused) }
     func setPaused(_ paused: Bool) {

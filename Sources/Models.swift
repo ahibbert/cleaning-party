@@ -11,6 +11,7 @@ enum PartyLocalKeys {
     static let hidePoints = "party.local.hidePoints"
     static let welcomeBackShownFor = "party.local.welcomeBackShownFor"
     static let setupCardDismissed = "party.local.setupCardDismissed"
+    static let setupCompleted = "party.local.setupCompleted"
     static let reminderPausedUntil = "party.local.reminderPausedUntil"
 }
 
@@ -235,7 +236,7 @@ enum PartyLogic {
     }
     static func candidates(tasks: [HouseholdTask], sessions: [PartySession], quickCompletions: [QuickCompletion] = [], size: PartySize, minutes: Int, now: Date, exclusions: [TimingEstimateExclusion] = [], overrides: [String: Int] = [:], effort: TaskEffort? = nil) -> [PartyItem] {
         let budget = size.minutes.contains(minutes) ? minutes : size.defaultMinutes
-        return ranked(tasks, sessions: sessions, quickCompletions: quickCompletions, now: now).filter { effort == nil || $0.effort == effort }.compactMap { task in
+        return ranked(tasks, sessions: sessions, quickCompletions: quickCompletions, now: now).filter { effort == nil || $0.effort == effort || $0.effort == .unknown }.compactMap { task in
             let scope: TaskScope = estimate(task, sessions: sessions, exclusions: exclusions, overrides: overrides) <= budget ? .full : .bite
             let candidate = item(task, scope: scope, sessions: sessions, exclusions: exclusions, overrides: overrides)
             return candidate.estimateMinutes > 0 && candidate.estimateMinutes <= budget ? candidate : nil
@@ -273,6 +274,35 @@ enum PartyLogic {
             if let candidate = preferredID.flatMap({ id in fitting.first { $0.taskID == id } }) ?? fitting.first { items = [candidate] }
         }
         return PartyPlan(size: size, minutes: budget, items: items)
+    }
+    /// Whether a task fits the capacity the person has right now. An
+    /// `.unknown` effort means "not known to be demanding", so it stays
+    /// eligible under every mode — an untagged task must never vanish.
+    static func capacityAllows(_ task: HouseholdTask, mode: CapacityMode) -> Bool {
+        switch mode {
+        case .any: return true
+        case .light: return task.effort == .lightPhysical || task.effort == .unknown
+        case .seated: return task.effort == .worksSeated || task.effort == .unknown
+        case .lowDecisions: return task.effort != .decisionMaking
+        }
+    }
+    /// The bite used whenever the app needs one *now* without an editor:
+    /// the task's own bite fields when it has them, otherwise the gentle
+    /// default the planning flow has always drafted.
+    static func defaultBiteItem(for task: HouseholdTask, sessions: [PartySession], exclusions: [TimingEstimateExclusion] = [], overrides: [String: Int] = [:]) -> PartyItem {
+        if !task.smallTitle.isEmpty && (!task.smallSteps.isEmpty || !task.biteFirstAction.isEmpty) {
+            return item(task, scope: .bite, sessions: sessions, exclusions: exclusions, overrides: overrides)
+        }
+        return PartyItem(taskID: task.id, scope: .bite, title: "Put one reachable item away", estimateMinutes: 2,
+                         steps: ["Choose one reachable item with a home.", "Put it in that home."], symbol: task.symbol,
+                         firstAction: "Choose one reachable item with a home.", stoppingPoint: "That one item is put away.")
+    }
+    /// How Home should greet this open: normally, or with the welcome-back
+    /// reset after a lapse of 7+ days since the last meaningful activity.
+    /// No history at all is never a lapse — first run stays first run.
+    static func returnState(sessions: [PartySession], quickCompletions: [QuickCompletion] = [], now: Date) -> PartyReturnState {
+        guard let last = meaningfulActivity(sessions: sessions, quickCompletions: quickCompletions) else { return .normal }
+        return now.timeIntervalSince(last) >= 7 * 86400 ? .welcomeBack : .normal
     }
     static func clock(_ seconds: TimeInterval) -> String {
         let value = max(0, Int(seconds))
