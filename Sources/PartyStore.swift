@@ -1070,6 +1070,19 @@ extension PartyStore {
                                    name: template.name, items: items, startedAt: date, starter: member, members: [member])
             guard expectedSlot == nil || expectedSlot == party.id else { throw GroupFailure.closed }
             return party
+        case .rerun(let sourceID):
+            if let expectedSlot, let winner = groupState.parties.first(where: { $0.id == expectedSlot }) { return winner }
+            guard let source = groupState.parties.first(where: { $0.id == sourceID }) else { throw GroupFailure.missing }
+            if source.isActive { return source }
+            if let current = groupState.activeParty(for: source.groupID) { return current }
+            // Exactly that run again: its frozen task snapshot, not the
+            // group's current template, so an edited or removed group can
+            // still be repeated the way it actually happened.
+            let party = GroupParty(groupID: source.groupID, generation: groupState.nextGeneration(for: source.groupID),
+                                   name: source.name, items: source.items, startedAt: date, starter: member, members: [member])
+            guard party.valid else { throw GroupFailure.invalid }
+            guard expectedSlot == nil || expectedSlot == party.id else { throw GroupFailure.closed }
+            return party
         case .join(let id), .complete(let id, _), .end(let id):
             guard var run = groupState.parties.first(where: { $0.id == id }) else { throw GroupFailure.missing }
             if case let .complete(_, taskID) = action, active?.plan.items.contains(where: { $0.taskID == taskID }) == true {

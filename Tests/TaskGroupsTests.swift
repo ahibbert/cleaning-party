@@ -229,4 +229,120 @@ final class TaskGroupsTests: XCTestCase {
         XCTAssertEqual(promoted.completions["balcony"]?.member, promoted.starter)
         XCTAssertEqual(promoted.quickCompletion(for: "balcony"), before)
     }
+
+    func testRerunRepeatsTheFinishedRunExactlyAsItWas() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = make(), run = try start(store)
+        _ = try store.performLocalGroup(.complete(partyID: run.id, taskID: "balcony"), name: "Aydin")
+        let ended = try store.performLocalGroup(.end(partyID: run.id), name: "Aydin")
+        XCTAssertFalse(ended.isComplete)
+        let fresh = try store.performLocalGroup(.rerun(sourcePartyID: run.id), name: "Aydin")
+        XCTAssertEqual(fresh.generation, run.generation + 1)
+        XCTAssertEqual(fresh.id, GroupParty.slot(run.groupID, run.generation + 1))
+        XCTAssertEqual(fresh.name, run.name)
+        XCTAssertEqual(fresh.items, run.items)
+        XCTAssertTrue(fresh.completions.isEmpty)
+        XCTAssertEqual(fresh.starter.name, "Aydin")
+        XCTAssertEqual(fresh.members, [fresh.starter])
+        XCTAssertTrue(fresh.isActive)
+        XCTAssertEqual(store.groupState.activeParty(for: run.groupID), fresh)
+        XCTAssertTrue(store.groupState.valid)
+    }
+
+    func testRerunStillWorksAfterTheGroupIsEditedOrRemoved() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = make(), run = try start(store)
+        _ = try store.performLocalGroup(.end(partyID: run.id), name: "Aydin")
+        XCTAssertTrue(store.saveGroup(id: run.groupID, name: "Saturday", taskIDs: ["floor-items"]))
+        let fromEdited = try store.performLocalGroup(.rerun(sourcePartyID: run.id), name: "Aydin")
+        XCTAssertEqual(fromEdited.name, "Friday")
+        XCTAssertEqual(fromEdited.items, run.items)
+        _ = try store.performLocalGroup(.end(partyID: fromEdited.id), name: "Aydin")
+        XCTAssertTrue(store.removeGroup(id: run.groupID))
+        let fromRemoved = try store.performLocalGroup(.rerun(sourcePartyID: run.id), name: "Aydin")
+        XCTAssertEqual(fromRemoved.items, run.items)
+        XCTAssertEqual(fromRemoved.generation, fromEdited.generation + 1)
+        XCTAssertTrue(store.groupState.valid)
+    }
+
+    func testRerunReturnsTheActiveRunInsteadOfStartingAnother() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = make(), run = try start(store)
+        let again = try store.performLocalGroup(.rerun(sourcePartyID: run.id), name: "Aydin")
+        XCTAssertEqual(again, run)
+        _ = try store.performLocalGroup(.end(partyID: run.id), name: "Aydin")
+        let second = try store.performLocalGroup(.start(groupID: run.groupID), name: "Aydin")
+        let rerunOfOld = try store.performLocalGroup(.rerun(sourcePartyID: run.id), name: "Aydin")
+        XCTAssertEqual(rerunOfOld, second)
+        XCTAssertEqual(store.groupState.parties.count, 2)
+    }
+
+    func testRerunUnknownPartyThrows() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = make()
+        XCTAssertThrowsError(try store.performLocalGroup(.rerun(sourcePartyID: UUID()), name: "Aydin"))
+    }
+
+    func testRerunChainIncrementsGenerations() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = make(), run = try start(store)
+        for item in run.items {
+            _ = try store.performLocalGroup(.complete(partyID: run.id, taskID: item.taskID), name: "Aydin")
+        }
+        let finished = try XCTUnwrap(store.groupState.parties.first { $0.id == run.id })
+        XCTAssertTrue(finished.isComplete)
+        let second = try store.performLocalGroup(.rerun(sourcePartyID: run.id), name: "Aydin")
+        XCTAssertEqual(second.generation, 2)
+        _ = try store.performLocalGroup(.end(partyID: second.id), name: "Aydin")
+        let third = try store.performLocalGroup(.rerun(sourcePartyID: second.id), name: "Aydin")
+        XCTAssertEqual(third.generation, 3)
+        XCTAssertEqual(store.groupState.parties.count, 3)
+        XCTAssertTrue(store.groupState.valid)
+    }
+
+    func testSummaryTalliesWhoDidWhatWithDuration() throws {
+        let aydin = GroupMember(id: "a", name: "Aydin")
+        let bec = GroupMember(id: "b", name: "Bec")
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func item(_ id: String, _ title: String) -> PartyItem {
+            PartyItem(taskID: id, scope: .full, title: title, estimateMinutes: 5, steps: [], symbol: "sparkles")
+        }
+        var party = GroupParty(groupID: UUID(), generation: 1, name: "Weekly Refresh",
+                               items: [item("one", "Balcony"), item("two", "Bins"), item("three", "Floors")],
+                               startedAt: t0, starter: aydin, members: [aydin, bec])
+        party.completions = [
+            "one": GroupCheck(completionID: UUID(), member: aydin, completedAt: t0.addingTimeInterval(600)),
+            "two": GroupCheck(completionID: UUID(), member: bec, completedAt: t0.addingTimeInterval(900)),
+            "three": GroupCheck(completionID: UUID(), member: aydin, completedAt: t0.addingTimeInterval(2_880)),
+        ]
+        party.endedAt = t0.addingTimeInterval(2_880)
+        let summary = party.summary
+        XCTAssertTrue(summary.isComplete)
+        XCTAssertEqual(summary.completedTasks, 3)
+        XCTAssertEqual(summary.totalTasks, 3)
+        XCTAssertEqual(summary.elapsedText, "48 min")
+        XCTAssertEqual(summary.tallies.map(\.member.name), ["Aydin", "Bec"])
+        XCTAssertEqual(summary.tallies.first?.entries.map(\.title), ["Balcony", "Floors"])
+        XCTAssertTrue(summary.shareText.contains("3 of 3 tasks done together in 48 min."))
+        XCTAssertTrue(summary.shareText.contains("Aydin"))
+        XCTAssertTrue(summary.shareText.contains("Bec"))
+    }
+
+    func testSummaryForAPartyEndedEarly() throws {
+        let aydin = GroupMember(id: "a", name: "Aydin")
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func item(_ id: String, _ title: String) -> PartyItem {
+            PartyItem(taskID: id, scope: .full, title: title, estimateMinutes: 5, steps: [], symbol: "sparkles")
+        }
+        var party = GroupParty(groupID: UUID(), generation: 1, name: "Friday",
+                               items: [item("one", "Balcony"), item("two", "Bins")],
+                               startedAt: t0, starter: aydin, members: [aydin])
+        party.completions = ["one": GroupCheck(completionID: UUID(), member: aydin, completedAt: t0.addingTimeInterval(300))]
+        party.endedAt = t0.addingTimeInterval(3_900)
+        let summary = party.summary
+        XCTAssertFalse(summary.isComplete)
+        XCTAssertEqual(summary.completedTasks, 1)
+        XCTAssertEqual(summary.elapsedText, "1 hr 5 min")
+        XCTAssertTrue(summary.shareText.contains("1 of 2 tasks done together in 1 hr 5 min."))
+    }
 }

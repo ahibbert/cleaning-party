@@ -57,6 +57,7 @@ struct GroupCheck: Codable, Equatable {
 
 enum GroupAction {
     case start(groupID: UUID)
+    case rerun(sourcePartyID: UUID)
     case join(partyID: UUID)
     case complete(partyID: UUID, taskID: String)
     case end(partyID: UUID)
@@ -112,6 +113,10 @@ struct GroupParty: Codable, Identifiable, Equatable {
         switch action {
         case .start(let group):
             guard group == groupID else { throw GroupFailure.missing }
+        case .rerun(let source):
+            // A re-run is constructed by the store proposal from the finished
+            // run's frozen snapshot; the reducer itself never mutates for it.
+            guard source == id else { throw GroupFailure.missing }
         case .join(let party):
             guard party == id else { throw GroupFailure.missing }
             guard isActive else { throw GroupFailure.closed }
@@ -200,5 +205,67 @@ struct GroupState: Codable, Equatable {
                 }
             } else { parties.append(run) }
         }
+    }
+}
+
+/// The "done together" wrap-up for a finished run: who did what, how much
+/// got done, and how long it took. Pure value type so the card and the share
+/// text can never disagree.
+struct GroupPartySummary: Equatable {
+    struct Entry: Equatable {
+        let taskID: String
+        let title: String
+        let completedAt: Date
+    }
+    struct MemberTally: Equatable, Identifiable {
+        let member: GroupMember
+        let entries: [Entry]
+        var id: String { member.id }
+        var count: Int { entries.count }
+    }
+    let name: String
+    let totalTasks: Int
+    let completedTasks: Int
+    let isComplete: Bool
+    let elapsed: TimeInterval?
+    let tallies: [MemberTally]
+
+    var elapsedText: String? {
+        guard let elapsed else { return nil }
+        let minutes = Int(elapsed / 60)
+        if minutes < 1 { return "under a minute" }
+        if minutes < 60 { return "\(minutes) min" }
+        let hours = minutes / 60, rest = minutes % 60
+        return rest == 0 ? "\(hours) hr" : "\(hours) hr \(rest) min"
+    }
+
+    var shareText: String {
+        var lines = ["Cleaning Party \u{2014} \(name)"]
+        var headline = "\(completedTasks) of \(totalTasks) tasks done together"
+        if let elapsedText { headline += " in \(elapsedText)" }
+        lines.append(headline + ".")
+        for tally in tallies {
+            lines.append("\(tally.member.name) \u{2014} \(tally.count): \(tally.entries.map(\.title).joined(separator: ", "))")
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
+extension GroupParty {
+    var summary: GroupPartySummary {
+        var buckets: [String: (member: GroupMember, entries: [GroupPartySummary.Entry])] = [:]
+        for item in items {
+            guard let check = completions[item.taskID] else { continue }
+            var bucket = buckets[check.member.id] ?? (member: check.member, entries: [])
+            bucket.entries.append(GroupPartySummary.Entry(taskID: item.taskID, title: item.title, completedAt: check.completedAt))
+            buckets[check.member.id] = bucket
+        }
+        let tallies = buckets.values
+            .map { GroupPartySummary.MemberTally(member: $0.member, entries: $0.entries.sorted { $0.completedAt < $1.completedAt }) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.member.name.localizedStandardCompare($1.member.name) == .orderedAscending }
+        return GroupPartySummary(name: name, totalTasks: items.count, completedTasks: completions.count,
+                                 isComplete: isComplete,
+                                 elapsed: endedAt.map { $0.timeIntervalSince(startedAt) },
+                                 tallies: tallies)
     }
 }

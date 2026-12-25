@@ -132,5 +132,27 @@ import XCTest
         catch { XCTAssertTrue(b.groupState.activeParties.isEmpty) }
         XCTAssertEqual(records.values.filter { $0.recordType == "CPGroupParty" }.count, 1)
     }
+
+    func testRerunThroughTransportStartsTheNextGenerationForBothDevices() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let (a, one) = try device("a")
+        let (b, two) = try device("b")
+        let run = try await one.performGroup(start, name: "Aydin", store: a)
+        for item in run.items {
+            _ = try await one.performGroup(.complete(partyID: run.id, taskID: item.taskID), name: "Aydin", store: a)
+        }
+        let finished = try XCTUnwrap(a.groupState.parties.first { $0.id == run.id })
+        XCTAssertTrue(finished.isComplete)
+        let fresh = try await one.performGroup(.rerun(sourcePartyID: run.id), name: "Aydin", store: a)
+        XCTAssertEqual(fresh.generation, 2)
+        XCTAssertEqual(fresh.items, run.items)
+        XCTAssertTrue(fresh.completions.isEmpty)
+        XCTAssertTrue(fresh.isActive)
+        XCTAssertEqual(records.values.filter { $0.recordType == "CPGroupParty" }.count, 2)
+        await two.refreshGroupParties()
+        XCTAssertEqual(b.groupState.activeParties.first, fresh)
+        _ = try await two.performGroup(.join(partyID: fresh.id), name: "Bec", store: b)
+        XCTAssertEqual(b.groupState.activeParties.first?.members.count, 2)
+    }
 }
 #endif

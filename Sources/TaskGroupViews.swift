@@ -119,13 +119,39 @@ struct TaskGroupsView: View {
     }
 
     private func historyCard(_ party: GroupParty) -> some View {
-        NavigationLink { GroupPartyView(partyID: party.id, showsHistory: true) } label: {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(party.name).font(.headline)
-                Text("\(party.completions.count) of \(party.items.count) tasks · \((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))")
-                    .font(.caption).foregroundStyle(.secondary)
-            }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(PartyTheme.ink).partyCard()
-        }.buttonStyle(.plain).accessibilityIdentifier("groupHistory-" + party.id.uuidString)
+        VStack(alignment: .leading, spacing: 8) {
+            NavigationLink { GroupPartyView(partyID: party.id, showsHistory: true) } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(party.name).font(.headline)
+                    Text("\(party.completions.count) of \(party.items.count) tasks · \((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))")
+                        .font(.caption).foregroundStyle(.secondary)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }.buttonStyle(.plain)
+            if store.groupState.activeParty(for: party.groupID) == nil {
+                Button { rerun(party) } label: {
+                    Label("Run it again", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }.disabled(!nameReady || store.lifecycleMutationBlocked || cloud.busy || busy)
+                    .accessibilityIdentifier("rerunGroup-" + party.id.uuidString)
+            }
+        }.foregroundStyle(PartyTheme.ink).partyCard().accessibilityIdentifier("groupHistory-" + party.id.uuidString)
+    }
+
+    private func rerun(_ party: GroupParty) {
+        guard !busy, !cloud.busy, !store.lifecycleMutationBlocked, nameReady else { return }
+        let startingMemberID = store.groupMemberID
+        busy = true; errorMessage = nil
+        Task {
+            defer { busy = false }
+            do {
+                let fresh = try await cloud.performGroup(.rerun(sourcePartyID: party.id), name: cleanName, store: store)
+                guard store.groupMemberID == startingMemberID else { return }
+                guard fresh.isActive else {
+                    errorMessage = "That party has wrapped up. See history below or start a fresh party."
+                    return
+                }
+                selectedParty = fresh.id // Opens the new run; its Invite button is the optional heads-up.
+            } catch { errorMessage = error.localizedDescription }
+        }
     }
 
     private func start(_ template: TaskGroupTemplate) {
@@ -232,6 +258,7 @@ struct GroupPartyView: View {
     @State private var showEndConfirmation = false
     @State private var showInvite = false
     @State private var showCelebration = false
+    @State private var rerunPartyID: UUID?
     @State private var actionError: String?
 
     @State private var openingMemberID: String?
@@ -267,6 +294,20 @@ struct GroupPartyView: View {
                             Text("THE CHECKLIST").font(.caption.weight(.heavy)).tracking(1.2)
                             ForEach(party.items) { item in checklistRow(item, party: party) }
                         }
+                        if !party.isActive {
+                            DoneTogetherCard(party: party)
+                            if store.groupState.activeParty(for: party.groupID) == nil {
+                                if actionName.isEmpty {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("YOUR NAME FOR SHARED PARTIES").font(.caption.weight(.heavy))
+                                        TextField("Name", text: $memberName).textContentType(.givenName).accessibilityIdentifier("groupMemberName")
+                                    }.partyCard()
+                                }
+                                Button { rerun() } label: { Label("Run it again", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity, minHeight: 48) }
+                                    .buttonStyle(PartyButtonStyle()).disabled(busy || cloud.busy || store.lifecycleMutationBlocked || actionName.isEmpty)
+                                    .accessibilityIdentifier("rerunGroupParty")
+                            }
+                        }
                         if party.isActive && isMember {
                             Button("End this party early", role: .destructive) { showEndConfirmation = true }
                                 .frame(maxWidth: .infinity, minHeight: 44).disabled(busy || cloud.busy || store.lifecycleMutationBlocked).accessibilityIdentifier("endGroupParty")
@@ -282,6 +323,9 @@ struct GroupPartyView: View {
                         Button("Keep going", role: .cancel) { }
                     }
                     .sheet(isPresented: $showCelebration) { GroupPartyCelebration(party: party) }
+                    .sheet(isPresented: Binding(get: { rerunPartyID != nil }, set: { if !$0 { rerunPartyID = nil } })) {
+                        if let id = rerunPartyID { NavigationStack { GroupPartyView(partyID: id) } }
+                    }
                     .sheet(isPresented: $showInvite) { MessageComposer(message: "\(party.starter.name) started \(party.name) — join us in Cleaning Party!") }
             } else {
                 ContentUnavailableView("Party no longer available", systemImage: "person.2.slash", description: Text("The household changed. Return to Task groups and refresh the current list."))
@@ -325,6 +369,20 @@ struct GroupPartyView: View {
         perform(.complete(partyID: original.id, taskID: item.taskID))
     }
 
+    private func rerun() {
+        guard !busy, !cloud.busy, !store.lifecycleMutationBlocked, let old = party, !old.isActive, !actionName.isEmpty else { return }
+        let actingMemberID = store.groupMemberID
+        busy = true; actionError = nil
+        Task {
+            defer { busy = false }
+            do {
+                let fresh = try await cloud.performGroup(.rerun(sourcePartyID: old.id), name: actionName, store: store)
+                guard store.groupMemberID == actingMemberID else { return }
+                if fresh.id != old.id, fresh.isActive { rerunPartyID = fresh.id }
+            } catch { actionError = error.localizedDescription }
+        }
+    }
+
     private func perform(_ action: GroupAction) {
         guard !busy, !cloud.busy, !store.lifecycleMutationBlocked, let old = party else { return }
         let actingMemberID = store.groupMemberID
@@ -353,10 +411,37 @@ private struct GroupPartyCelebration: View {
             VStack(spacing: 22) {
                 PartyIcon(symbol: quietRewards ? "heart.fill" : "party.popper.fill", index: 1).scaleEffect(appeared && !quietRewards ? 1.2 : 1).animation(reduced ? nil : .spring(duration: 0.5), value: appeared).padding(20)
                 PartyHeading(eyebrow: "That’s a wrap", title: quietRewards ? "Time well given." : "Look at you,\nparty stars!", subtitle: "You made a little space for home, together.")
-                Text("\(party.items.count) tasks done").font(.title2.bold()).partyCard()
+                DoneTogetherCard(party: party)
                 Button("Back to the party") { dismiss() }.buttonStyle(PartyButtonStyle())
             }.partyPage()
         }.background(PartyTheme.cream).onAppear { appeared = true }
+    }
+}
+
+struct DoneTogetherCard: View {
+    let party: GroupParty
+    var body: some View {
+        let summary = party.summary
+        VStack(alignment: .leading, spacing: 10) {
+            Label(summary.isComplete ? "Done together" : "Wrapped up together", systemImage: "person.2.fill").font(.headline)
+            Text(headline(summary)).font(.subheadline).foregroundStyle(.secondary)
+            ForEach(summary.tallies) { tally in
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(tally.member.name).font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("\(tally.count) \(tally.count == 1 ? "task" : "tasks")").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Text(tally.entries.map(\.title).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            ShareLink("Share the wrap-up", item: summary.shareText).font(.subheadline.weight(.semibold))
+        }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(PartyTheme.ink).partyCard()
+    }
+    private func headline(_ summary: GroupPartySummary) -> String {
+        var text = "\(summary.completedTasks) of \(summary.totalTasks) tasks done"
+        if let elapsed = summary.elapsedText { text += " · \(elapsed)" }
+        return text
     }
 }
 

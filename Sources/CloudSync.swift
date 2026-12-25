@@ -905,6 +905,7 @@ extension CloudSync {
         guard self.store === store else { throw GroupFailure.unavailable }
         let epoch = connectionEpoch
         let intended = try store.groupProposal(action, name: name)
+        let isNewRun: Bool = { switch action { case .start, .rerun: return true; case .join, .complete, .end: return false } }()
         // Don't queue a second command behind a changing identity or a reset.
         for _ in 0..<50 where busy { try await Task.sleep(for: .milliseconds(100)) }
         guard !busy else { throw GroupFailure.busy }
@@ -939,26 +940,31 @@ extension CloudSync {
                     guard store.groupState.parties.contains(base) else { throw GroupFailure.invalid }
                 }
                 if existing == nil {
-                    guard case .start = action else { pendingChanges = true; throw GroupFailure.busy }
+                    guard isNewRun else { pendingChanges = true; throw GroupFailure.busy }
                     if run.generation > 1 {
                         let previous = GroupParty.slot(run.groupID, run.generation - 1)
                         guard try decodeGroups(latest).parties.contains(where: { $0.id == previous && !$0.isActive })
                         else { pendingChanges = true; throw GroupFailure.busy }
                     }
                 }
-                if case .start = action, !run.isActive { throw GroupFailure.closed }
+                if isNewRun, !run.isActive { throw GroupFailure.closed }
                 let record = existing ?? CKRecord(recordType: "CPGroupParty", recordID: .init(recordName: key, zoneID: c.zoneID))
                 record["payload"] = try payload(run)
                 var saving = [record]
-                if case .start = action, existing == nil {
+                if isNewRun, existing == nil {
                     // Claim the template revision too. A racing edit/deletion
                     // must be observed before we choose the frozen task list.
+                    // A re-run of a since-removed group has no template left
+                    // to claim; its snapshot items are the whole definition.
                     let groupKey = "group-" + run.groupID.uuidString
-                    guard let template = store.groupState.templates.first(where: { $0.id == run.groupID }) else { throw GroupFailure.missing }
-                    let source = latest.first { $0.recordID.recordName == groupKey } ??
-                        CKRecord(recordType: "CPTaskGroup", recordID: .init(recordName: groupKey, zoneID: c.zoneID))
-                    source["payload"] = try payload(template)
-                    saving.append(source)
+                    if let template = store.groupState.templates.first(where: { $0.id == run.groupID }) {
+                        let source = latest.first { $0.recordID.recordName == groupKey } ??
+                            CKRecord(recordType: "CPTaskGroup", recordID: .init(recordName: groupKey, zoneID: c.zoneID))
+                        source["payload"] = try payload(template)
+                        saving.append(source)
+                    } else if case .start = action {
+                        throw GroupFailure.missing
+                    }
                 }
                 var quick: QuickCompletion?
                 var reward: RewardEvent?
