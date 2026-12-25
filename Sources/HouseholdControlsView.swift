@@ -107,6 +107,24 @@ struct HouseholdDataSection: View {
     }
 }
 
+struct WrapUpStyleSection: View {
+    @EnvironmentObject private var store: PartyStore
+    var body: some View {
+        Section {
+            Picker("Wrap-ups celebrate…", selection: Binding(
+                get: { store.settings.wrapUpStyleMode },
+                set: { style in
+                    var settings = store.settings
+                    settings.wrapUpStyle = style.rawValue
+                    store.updateSettings(settings)
+                })) {
+                ForEach(WrapUpStyle.allCases, id: \.rawValue) { Text($0.title).tag($0) }
+            }
+            Text("How a finished group party is remembered. Names and tasks in the order they happened is the house default — never a ranking.").font(.caption)
+        } header: { Text("Done together") }
+    }
+}
+
 struct PartyHelpSection: View {
     var body: some View {
         Section("Help and privacy") {

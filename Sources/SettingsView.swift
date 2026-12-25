@@ -20,6 +20,7 @@ struct PartySettingsView: View {
             } header: { Text("Optional reminders") } footer: { Text("A local notification after a quiet spell. Completing a party schedules the next nudge. No partner activity notifications.") }.disabled(store.lifecycleMutationBlocked)
             if let reminderNotice { Section { Text(reminderNotice).font(.footnote) } }
             CollectionPreferencesSection().disabled(store.lifecycleMutationBlocked)
+            WrapUpStyleSection().disabled(store.lifecycleMutationBlocked)
             if !cloud.hasDamagedConnection && cloud.pendingLifecycleAction == nil { HouseholdSharingView() }
             HouseholdDataSection()
             PartyHelpSection()

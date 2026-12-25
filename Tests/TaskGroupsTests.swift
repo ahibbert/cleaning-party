@@ -328,6 +328,58 @@ final class TaskGroupsTests: XCTestCase {
         XCTAssertTrue(summary.shareText.contains("Bec"))
     }
 
+    func testSummaryTalliesAreChronologicalNotRanked() throws {
+        let aydin = GroupMember(id: "a", name: "Aydin")
+        let bec = GroupMember(id: "b", name: "Bec")
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func item(_ id: String, _ title: String) -> PartyItem {
+            PartyItem(taskID: id, scope: .full, title: title, estimateMinutes: 5, steps: [], symbol: "sparkles")
+        }
+        var party = GroupParty(groupID: UUID(), generation: 1, name: "Weekly Refresh",
+                               items: [item("one", "Balcony"), item("two", "Bins"), item("three", "Floors")],
+                               startedAt: t0, starter: aydin, members: [aydin, bec])
+        // Bec checks one task first; Aydin checks two later. The old ranking
+        // put Aydin first on count; the wrap-up now tells the story in order.
+        party.completions = [
+            "one": GroupCheck(completionID: UUID(), member: bec, completedAt: t0.addingTimeInterval(300)),
+            "two": GroupCheck(completionID: UUID(), member: aydin, completedAt: t0.addingTimeInterval(600)),
+            "three": GroupCheck(completionID: UUID(), member: aydin, completedAt: t0.addingTimeInterval(900)),
+        ]
+        party.endedAt = t0.addingTimeInterval(900)
+        let summary = party.summary
+        XCTAssertEqual(summary.tallies.map(\.member.name), ["Bec", "Aydin"])
+        XCTAssertEqual(summary.orderedTaskTitles, ["Balcony", "Bins", "Floors"])
+    }
+
+    func testWrapUpStylesShapeTheShareText() throws {
+        let aydin = GroupMember(id: "a", name: "Aydin")
+        let bec = GroupMember(id: "b", name: "Bec")
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func item(_ id: String, _ title: String) -> PartyItem {
+            PartyItem(taskID: id, scope: .full, title: title, estimateMinutes: 5, steps: [], symbol: "sparkles")
+        }
+        var party = GroupParty(groupID: UUID(), generation: 1, name: "Weekly Refresh",
+                               items: [item("one", "Balcony"), item("two", "Bins")],
+                               startedAt: t0, starter: aydin, members: [aydin, bec])
+        party.completions = [
+            "one": GroupCheck(completionID: UUID(), member: aydin, completedAt: t0.addingTimeInterval(300)),
+            "two": GroupCheck(completionID: UUID(), member: bec, completedAt: t0.addingTimeInterval(600)),
+        ]
+        party.endedAt = t0.addingTimeInterval(600)
+        let names = party.summary(style: .namesNoTotals)
+        XCTAssertTrue(names.shareText.contains("Aydin and Bec cleaned together."))
+        XCTAssertTrue(names.shareText.contains("Balcony · Bins"))
+        XCTAssertFalse(names.shareText.contains("of 2 tasks"))
+        XCTAssertFalse(names.shareText.contains("— 1:"))
+        let collective = party.summary(style: .collectiveOnly)
+        XCTAssertTrue(collective.shareText.contains("We cleaned together."))
+        XCTAssertFalse(collective.shareText.contains("Aydin"))
+        XCTAssertFalse(collective.shareText.contains("Bec"))
+        // The default stays the attributed wrap-up.
+        XCTAssertEqual(party.summary.style, .attributed)
+        XCTAssertTrue(party.summary.shareText.contains("Aydin — 1: Balcony"))
+    }
+
     func testSummaryForAPartyEndedEarly() throws {
         let aydin = GroupMember(id: "a", name: "Aydin")
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)

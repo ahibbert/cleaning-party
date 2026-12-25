@@ -420,19 +420,33 @@ private struct GroupPartyCelebration: View {
 
 struct DoneTogetherCard: View {
     let party: GroupParty
+    @EnvironmentObject private var store: PartyStore
     var body: some View {
-        let summary = party.summary
+        let summary = party.summary(style: store.settings.wrapUpStyleMode)
         VStack(alignment: .leading, spacing: 10) {
             Label(summary.isComplete ? "Done together" : "Wrapped up together", systemImage: "person.2.fill").font(.headline)
-            Text(headline(summary)).font(.subheadline).foregroundStyle(.secondary)
-            ForEach(summary.tallies) { tally in
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Text(tally.member.name).font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text("\(tally.count) \(tally.count == 1 ? "task" : "tasks")").font(.subheadline).foregroundStyle(.secondary)
+            switch summary.style {
+            case .attributed:
+                Text(headline(summary)).font(.subheadline).foregroundStyle(.secondary)
+                ForEach(summary.tallies) { tally in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(tally.member.name).font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text("\(tally.count) \(tally.count == 1 ? "task" : "tasks")").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Text(tally.entries.map(\.title).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                     }
-                    Text(tally.entries.map(\.title).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                }
+            case .namesNoTotals:
+                Text(summary.memberNamesSentence).font(.subheadline).foregroundStyle(.secondary)
+                if !summary.orderedTaskTitles.isEmpty {
+                    Text(summary.orderedTaskTitles.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                }
+            case .collectiveOnly:
+                Text("We cleaned together.").font(.subheadline).foregroundStyle(.secondary)
+                if !summary.orderedTaskTitles.isEmpty {
+                    Text(summary.orderedTaskTitles.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                 }
             }
             ShareLink("Share the wrap-up", item: summary.shareText).font(.subheadline.weight(.semibold))

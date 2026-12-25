@@ -90,6 +90,19 @@ struct PartySession: Codable, Identifiable, Equatable {
     }
 }
 
+enum WrapUpStyle: String, Codable, CaseIterable {
+    case attributed
+    case namesNoTotals
+    case collectiveOnly
+    var title: String {
+        switch self {
+        case .attributed: return "Everyone's names and tasks"
+        case .namesNoTotals: return "Names only — no totals"
+        case .collectiveOnly: return "Just us, together"
+        }
+    }
+}
+
 struct PartySettings: Codable, Equatable, Sendable {
     var id: String = "household-settings"
     var updatedAt: Date = Date(timeIntervalSince1970: 0)
@@ -99,6 +112,10 @@ struct PartySettings: Codable, Equatable, Sendable {
     var reminderDays: Int = 2
     var reminderHour: Int = 19
     var reminderMinute: Int = 0
+    // Household wrap-up presentation for the Done together card. Optional so
+    // every pre-1.2.0 settings payload decodes unchanged; nil = attributed.
+    var wrapUpStyle: String? = nil
+    var wrapUpStyleMode: WrapUpStyle { wrapUpStyle.flatMap(WrapUpStyle.init(rawValue:)) ?? .attributed }
 
     var validatedAudioURL: URL? {
         guard !audioURL.isEmpty,

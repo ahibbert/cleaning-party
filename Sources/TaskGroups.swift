@@ -229,6 +229,10 @@ struct GroupPartySummary: Equatable {
     let isComplete: Bool
     let elapsed: TimeInterval?
     let tallies: [MemberTally]
+    var style: WrapUpStyle = .attributed
+    /// Task titles in the order they were first checked off — the shared
+    /// "what we did" line for the name-only and collective wrap-ups.
+    var orderedTaskTitles: [String] = []
 
     var elapsedText: String? {
         guard let elapsed else { return nil }
@@ -239,20 +243,42 @@ struct GroupPartySummary: Equatable {
         return rest == 0 ? "\(hours) hr" : "\(hours) hr \(rest) min"
     }
 
-    var shareText: String {
-        var lines = ["Cleaning Party \u{2014} \(name)"]
-        var headline = "\(completedTasks) of \(totalTasks) tasks done together"
-        if let elapsedText { headline += " in \(elapsedText)" }
-        lines.append(headline + ".")
-        for tally in tallies {
-            lines.append("\(tally.member.name) \u{2014} \(tally.count): \(tally.entries.map(\.title).joined(separator: ", "))")
+    var memberNamesSentence: String {
+        let names = tallies.map(\.member.name)
+        switch names.count {
+        case 0: return "We cleaned together."
+        case 1: return "\(names[0]) cleaned with the household."
+        case 2: return "\(names[0]) and \(names[1]) cleaned together."
+        default: return "\(names.dropLast().joined(separator: ", ")) and \(names[names.count - 1]) cleaned together."
         }
-        return lines.joined(separator: "\n")
+    }
+
+    var shareText: String {
+        switch style {
+        case .attributed:
+            var lines = ["Cleaning Party \u{2014} \(name)"]
+            var headline = "\(completedTasks) of \(totalTasks) tasks done together"
+            if let elapsedText { headline += " in \(elapsedText)" }
+            lines.append(headline + ".")
+            for tally in tallies {
+                lines.append("\(tally.member.name) \u{2014} \(tally.count): \(tally.entries.map(\.title).joined(separator: ", "))")
+            }
+            return lines.joined(separator: "\n")
+        case .namesNoTotals:
+            var lines = ["Done together ✦", memberNamesSentence]
+            if !orderedTaskTitles.isEmpty { lines.append(orderedTaskTitles.joined(separator: " · ")) }
+            return lines.joined(separator: "\n")
+        case .collectiveOnly:
+            var lines = ["Done together ✦", "We cleaned together."]
+            if !orderedTaskTitles.isEmpty { lines.append(orderedTaskTitles.joined(separator: " · ")) }
+            return lines.joined(separator: "\n")
+        }
     }
 }
 
 extension GroupParty {
-    var summary: GroupPartySummary {
+    var summary: GroupPartySummary { summary(style: .attributed) }
+    func summary(style: WrapUpStyle) -> GroupPartySummary {
         var buckets: [String: (member: GroupMember, entries: [GroupPartySummary.Entry])] = [:]
         for item in items {
             guard let check = completions[item.taskID] else { continue }
@@ -260,12 +286,23 @@ extension GroupParty {
             bucket.entries.append(GroupPartySummary.Entry(taskID: item.taskID, title: item.title, completedAt: check.completedAt))
             buckets[check.member.id] = bucket
         }
+        // Chronological, never ranked: whoever's first check came first leads,
+        // so the wrap-up reads as the story of the party, not a league table.
         let tallies = buckets.values
             .map { GroupPartySummary.MemberTally(member: $0.member, entries: $0.entries.sorted { $0.completedAt < $1.completedAt }) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.member.name.localizedStandardCompare($1.member.name) == .orderedAscending }
-        return GroupPartySummary(name: name, totalTasks: items.count, completedTasks: completions.count,
+            .sorted {
+                let first = $0.entries.first?.completedAt ?? .distantFuture
+                let second = $1.entries.first?.completedAt ?? .distantFuture
+                return first != second ? first < second : $0.member.name.localizedStandardCompare($1.member.name) == .orderedAscending
+            }
+        let orderedTitles = items.compactMap { item in completions[item.taskID].map { (title: item.title, at: $0.completedAt) } }
+            .sorted { $0.at < $1.at }.map(\.title)
+        var result = GroupPartySummary(name: name, totalTasks: items.count, completedTasks: completions.count,
                                  isComplete: isComplete,
                                  elapsed: endedAt.map { $0.timeIntervalSince(startedAt) },
                                  tallies: tallies)
+        result.style = style
+        result.orderedTaskTitles = orderedTitles
+        return result
     }
 }
