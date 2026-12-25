@@ -174,14 +174,7 @@ struct PartyWelcomeView: View {
         }.padding(.top, 8)
     }
 
-    private func intervalTitle(_ days: Int) -> String {
-        switch days {
-        case 0: "Whenever useful"
-        case 1: "Every day"
-        case 7: "Weekly"
-        default: "Every \(days) days"
-        }
-    }
+    private func intervalTitle(_ days: Int) -> String { PartyLogic.rhythmTitle(days) }
 
     private var pace: some View {
         VStack(alignment: .leading, spacing: 16) {

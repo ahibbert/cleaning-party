@@ -295,7 +295,7 @@ import UIKit
         // divergent trial on disk, then use only the confirmed cloud lineage.
         if !divergent.isEmpty { try backupTrial(store) }
         guard store.mergeRemoteHousehold(tasks: tasks, sessions: sessions, quick: incoming.quick, events: incoming.events,
-            awards: incoming.awards, showcases: incoming.showcases, timingExclusions: support.exclusions, guestResetRoutine: support.routine, groups: groups, replacingGroupIDs: divergent) else { throw SyncFailure.localSave }
+            awards: incoming.awards, showcases: incoming.showcases, timingExclusions: support.exclusions, guestResetRoutine: support.routine, groups: groups, replacingGroupIDs: divergent, cycleSkips: support.skips, capturedIdeas: support.ideas) else { throw SyncFailure.localSave }
     }
     private func replace(from records: [CKRecord], store: PartyStore, householdKey: String) throws {
         // Decode and validate *all* record families before changing any store field.
@@ -306,13 +306,16 @@ import UIKit
             quickCompletions: incoming.quick, rewardEvents: incoming.events,
             stickerAwards: incoming.awards, showcaseUnlocks: incoming.showcases,
             ledger: incoming.ledger, householdKey: householdKey,
-            timingExclusions: support.exclusions, guestResetRoutine: support.routine ?? GuestResetRoutine(), groups: try decodeGroups(records)) else { throw SyncFailure.localSave }
+            timingExclusions: support.exclusions, guestResetRoutine: support.routine ?? GuestResetRoutine(), groups: try decodeGroups(records), cycleSkips: support.skips, capturedIdeas: support.ideas) else { throw SyncFailure.localSave }
     }
-    private func decodeSupport(_ records: [CKRecord]) throws -> (exclusions: [TimingEstimateExclusion], routine: GuestResetRoutine?) {
+    private func decodeSupport(_ records: [CKRecord]) throws -> (exclusions: [TimingEstimateExclusion], routine: GuestResetRoutine?, skips: [CycleSkip], ideas: [CapturedIdea]) {
         let exclusions = try collectionValues(TimingEstimateExclusion.self, recordType: "CPTimingEstimateExclusion", prefix: "estimate-", records: records)
+        let skips = try collectionValues(CycleSkip.self, recordType: "CPCycleSkip", prefix: "skip-", records: records)
+        let ideas = try collectionValues(CapturedIdea.self, recordType: "CPCapturedIdea", prefix: "idea-", records: records)
+        guard ideas.allSatisfy({ !$0.title.isEmpty && $0.title.count <= 120 }) else { throw SyncFailure.invalidRecord }
         let routines = try collectionValues(GuestResetRoutine.self, recordType: "CPGuestResetRoutine", prefix: "routine-", records: records)
         guard routines.count <= 1, routines.allSatisfy({ $0.id == "guest-reset" && $0.items.count <= 30 && [2,5,10,15,20,25,30].contains($0.budgetMinutes) }) else { throw SyncFailure.invalidRecord }
-        return (exclusions, routines.first)
+        return (exclusions, routines.first, skips, ideas)
     }
     private func syncSupport(_ c: Context, store: PartyStore, records: [String: CKRecord]) async throws {
         let db = database(c)
@@ -322,6 +325,43 @@ import UIKit
             guard records[name] == nil else { continue }
             let record = CKRecord(recordType: "CPTimingEstimateExclusion", recordID: .init(recordName: name, zoneID: c.zoneID))
             record["payload"] = try payload(event); record["modifiedAt"] = event.createdAt as CKRecordValue
+            do { _ = try await db.save(record) }
+            catch let error as CKError where error.code == .serverRecordChanged { /* immutable ID already saved */ }
+            try checkConnection(c)
+        }
+        for skip in store.cycleSkips {
+            try checkConnection(c)
+            let name = "skip-" + skip.id.uuidString
+            guard records[name] == nil else { continue }
+            let record = CKRecord(recordType: "CPCycleSkip", recordID: .init(recordName: name, zoneID: c.zoneID))
+            record["payload"] = try payload(skip); record["modifiedAt"] = skip.skippedAt as CKRecordValue
+            do { _ = try await db.save(record) }
+            catch let error as CKError where error.code == .serverRecordChanged { /* immutable ID already saved */ }
+            try checkConnection(c)
+        }
+        for idea in store.capturedIdeas {
+            try checkConnection(c)
+            let name = "idea-" + idea.id.uuidString
+            if let existing = records[name], let data = existing["payload"] as? Data,
+               let remote = try? JSONDecoder().decode(CapturedIdea.self, from: data) {
+                // Ideas progress (open -> dismissed/converted); only upload
+                // when this device's copy is further along than the server's.
+                guard idea.progressed(over: remote) else { continue }
+                existing["payload"] = try payload(idea); existing["modifiedAt"] = Date() as CKRecordValue
+                do { _ = try await db.save(existing) }
+                catch let error as CKError where error.code == .serverRecordChanged {
+                    if let server = error.userInfo[CKRecordChangedErrorServerRecordKey] as? CKRecord,
+                       let serverData = server["payload"] as? Data,
+                       let serverIdea = try? JSONDecoder().decode(CapturedIdea.self, from: serverData) {
+                        store.merge(tasks: [], sessions: [], settings: nil, capturedIdeas: [serverIdea])
+                    }
+                }
+                try checkConnection(c)
+                continue
+            }
+            guard records[name] == nil else { continue }
+            let record = CKRecord(recordType: "CPCapturedIdea", recordID: .init(recordName: name, zoneID: c.zoneID))
+            record["payload"] = try payload(idea); record["modifiedAt"] = idea.createdAt as CKRecordValue
             do { _ = try await db.save(record) }
             catch let error as CKError where error.code == .serverRecordChanged { /* immutable ID already saved */ }
             try checkConnection(c)

@@ -16,6 +16,42 @@ struct TimingEstimateExclusion: Codable, Identifiable, Equatable {
         return Set(events.filter { $0.undoneExclusionID == nil && !undone.contains($0.id) }.map(\.timingID))
     }
 }
+/// Append-only per-task cadence events: "Not this cycle" and "Pause this
+/// one" are recorded, never edited; undo is another record naming the first,
+/// exactly like TimingEstimateExclusion. A pause is autonomy, not debt: while
+/// one is active the task simply reads as done-for-now until it lapses.
+struct CycleSkip: Codable, Identifiable, Equatable {
+    var id: UUID = UUID()
+    var taskID: String
+    var skippedAt: Date
+    var resumeAfter: Date
+    var undoneSkipID: UUID? = nil
+    static func activeSkip(in events: [CycleSkip], for taskID: String, at now: Date) -> CycleSkip? {
+        let undone = Set(events.compactMap(\.undoneSkipID))
+        return events.filter { $0.taskID == taskID && $0.undoneSkipID == nil && !undone.contains($0.id) && $0.resumeAfter > now }
+            .max { $0.skippedAt < $1.skippedAt }
+    }
+}
+
+/// A chore noticed in passing, captured with zero shaping. Household-synced
+/// so the note lands in the same inbox on every device; conversion is
+/// first-come-wins via convertedTaskID, dismissal is a flag (never a delete)
+/// so it survives the same merge path as everything else here.
+struct CapturedIdea: Codable, Identifiable, Equatable {
+    var id: UUID = UUID()
+    var title: String
+    var createdAt: Date
+    var convertedTaskID: String? = nil
+    var isDismissed: Bool = false
+    /// Whether this copy is further along (converted > dismissed > open)
+    /// than another copy of the same idea from another device.
+    func progressed(over other: CapturedIdea) -> Bool {
+        if convertedTaskID != nil { return other.convertedTaskID == nil }
+        if isDismissed { return !other.isDismissed && other.convertedTaskID == nil }
+        return false
+    }
+}
+
 struct GuestResetItem: Codable, Equatable, Identifiable {
     var taskID: String
     var scope: TaskScope = .bite

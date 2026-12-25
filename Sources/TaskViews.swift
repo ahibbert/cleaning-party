@@ -8,7 +8,7 @@ struct TaskListView: View {
     @State private var editing: HouseholdTask?
     @State private var quickUndoID: UUID?
     @State private var showingActiveParty = false
-    private var filtered: [HouseholdTask] { store.visibleTasks.filter { (!lightEffort || $0.effort == .lightPhysical) && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)) } }
+    private var filtered: [HouseholdTask] { store.visibleTasks.filter { (!lightEffort || $0.effort == .lightPhysical || $0.effort == .unknown) && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)) } }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
@@ -17,6 +17,21 @@ struct TaskListView: View {
                     Label("Task groups · start a shared checklist", systemImage: "person.2.fill")
                         .font(.headline).foregroundStyle(PartyTheme.ink).frame(maxWidth: .infinity, minHeight: 48).partyCard()
                 }.buttonStyle(.plain).accessibilityIdentifier("openTaskGroups")
+                if !store.openIdeas.isEmpty {
+                    Text("Noted for later").font(.title3.bold())
+                    ForEach(store.openIdeas) { idea in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(idea.title).font(.headline)
+                            HStack(spacing: 16) {
+                                Button("Convert") { _ = store.convertIdea(id: idea.id) }.accessibilityIdentifier("convertIdea-\(idea.id.uuidString)")
+                                Button("Edit and convert") {
+                                    if let taskID = store.convertIdea(id: idea.id), let converted = store.tasks.first(where: { $0.id == taskID }) { editing = converted }
+                                }
+                                Button("Dismiss", role: .destructive) { store.dismissIdea(id: idea.id) }
+                            }.font(.subheadline)
+                        }.frame(maxWidth: .infinity, alignment: .leading).partyCard()
+                    }
+                }
                 Toggle("Light physical effort", isOn: $lightEffort).accessibilityIdentifier("taskEffortFilter")
                 if lightEffort && filtered.isEmpty { Button("Show all effort levels") { lightEffort = false }.frame(minHeight: 44) }
                 ForEach([TaskReadiness.ready, .upcoming, .fresh, .whenever], id: \.self) { state in
@@ -30,7 +45,7 @@ struct TaskListView: View {
                                     PartyIcon(symbol: task.symbol, index: index)
                                     VStack(alignment: .leading, spacing: 8) {
                                         Text(task.name).font(.headline)
-                                        Text("\(task.priority.title) priority · \(task.frequencyDays.map { "Every \($0) days" } ?? "No repeat set") · about \(store.estimate(task)) min").font(.caption).foregroundStyle(.secondary)
+                                        Text("\(task.priority.title) priority · \(task.frequencyDays.map { PartyLogic.rhythmTitle($0) } ?? "No repeat set") · about \(store.estimate(task)) min").font(.caption).foregroundStyle(.secondary)
                                         Text("Effort: \(task.effort.title)").font(.caption)
                                         if !task.tags.isEmpty { Text(task.tags.joined(separator: " · ")).font(.caption) }
                                         let schedule = store.schedule(task)
@@ -121,6 +136,7 @@ struct TaskEditorView: View {
     @State private var biteMinutes = 3
     @State private var attemptedSave = false
     @State private var quickUndoID: UUID?
+    @State private var pauseDate = Date().addingTimeInterval(7 * 86400)
     private let symbols = ["sparkles", "table.furniture.fill", "sofa.fill", "fork.knife", "refrigerator.fill", "basket.fill", "teddybear.fill", "trash.fill", "house.fill", "sun.max.fill", "washer.fill"]
     private var isExisting: Bool { store.tasks.contains { $0.id == task.id } }
     var body: some View {
@@ -129,7 +145,12 @@ struct TaskEditorView: View {
                 TextField("Task name", text: $task.name).accessibilityIdentifier("taskName")
                 Picker("Priority", selection: $task.priority) { Text("Not set").tag(TaskPriority.unset); Text("Low").tag(TaskPriority.low); Text("Medium").tag(TaskPriority.normal); Text("High").tag(TaskPriority.high) }
                 Toggle("Repeat regularly", isOn: Binding(get: { task.frequencyDays != nil }, set: { task.frequencyDays = $0 ? 7 : nil }))
-                if task.frequencyDays != nil { Stepper("Every \(task.frequencyDays ?? 7) days", value: Binding(get: { task.frequencyDays ?? 7 }, set: { task.frequencyDays = $0 }), in: 1...365) }
+                if let days = task.frequencyDays {
+                    Picker("Rhythm", selection: Binding(get: { task.frequencyDays ?? 7 }, set: { task.frequencyDays = $0 })) {
+                        ForEach(Array(Set([1, 2, 3, 7, 14, 30, 90, days])).sorted(), id: \.self) { Text(PartyLogic.rhythmTitle($0)).tag($0) }
+                    }.accessibilityIdentifier("taskRhythm")
+                    Text("These are gentle rhythms, not deadlines. A suggestion appears when the time has passed — nothing is ever overdue here.").font(.caption)
+                }
                 Picker("Party icon", selection: $task.symbol) { ForEach(symbols, id: \.self) { symbol in Label(symbol.replacingOccurrences(of: ".fill", with: ""), systemImage: symbol).tag(symbol) } }
             }
             Section {
@@ -163,6 +184,18 @@ struct TaskEditorView: View {
                         Button("Complete again · without timing") {
                             if store.markQuickCompletion(taskID: task.id, allowRepeat: true) { quickUndoID = store.effectiveQuickCompletions.filter { $0.taskID == task.id }.max { $0.completedAt < $1.completedAt }?.id }
                         }.disabled(store.active.map { $0.plan.items.contains { $0.taskID == task.id } } ?? false).accessibilityIdentifier("completeAgain")
+                    }
+                }
+                if task.frequencyDays != nil {
+                    Section("This cycle") {
+                        if let skip = store.activeCycleSkip(for: task.id) {
+                            Text(store.suggestionReason(task)).font(.subheadline)
+                            Button("Undo pause") { store.undoCycleSkip(id: skip.id) }.accessibilityIdentifier("undoCycleSkip")
+                        } else {
+                            Button("Not this cycle") { store.skipCycle(taskID: task.id) }.accessibilityIdentifier("skipCycle")
+                            DatePicker("Pause until", selection: $pauseDate, displayedComponents: .date)
+                            Button("Pause this one") { store.pauseTask(taskID: task.id, until: pauseDate) }.accessibilityIdentifier("pauseTask")
+                        }
                     }
                 }
                 Section("Household timing") {

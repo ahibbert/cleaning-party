@@ -1,10 +1,13 @@
 import SwiftUI
+import UIKit
+import UserNotifications
 
 struct PartySettingsView: View {
     @EnvironmentObject private var store: PartyStore
     @EnvironmentObject private var cloud: CloudSync
     @State private var draft = PartySettings()
     @State private var reminderNotice: String?
+    @State private var notificationsDenied = false
     @State private var loadedDraft = false
     @FocusState private var audioURLFocused: Bool
     var body: some View {
@@ -17,6 +20,10 @@ struct PartySettingsView: View {
             } header: { Text("Party audio") } footer: { Text("Your audio choices save as you change them. A valid http or https link opens in its app or browser.") }.disabled(store.lifecycleMutationBlocked)
             Section {
                 PartyReminderControls(draft: $draft)
+                if notificationsDenied && draft.remindersEnabled {
+                    Link("Allow notifications in Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+                        .accessibilityIdentifier("notificationsSettingsLink")
+                }
             } header: { Text("Optional reminders") } footer: { Text("A local notification after a quiet spell. Completing a party schedules the next nudge. No partner activity notifications.") }.disabled(store.lifecycleMutationBlocked)
             if let reminderNotice { Section { Text(reminderNotice).font(.footnote) } }
             CollectionPreferencesSection().disabled(store.lifecycleMutationBlocked)
@@ -26,6 +33,9 @@ struct PartySettingsView: View {
             PartyHelpSection()
         }.scrollContentBackground(.hidden).background(PartyTheme.cream).navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
             .onAppear { if !loadedDraft { draft = store.settings; loadedDraft = true } }
+            .task {
+                notificationsDenied = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+            }
             .onChange(of: draft.audio) { _, value in persistAudio(value) }
             .onChange(of: audioURLFocused) { _, focused in if !focused { persistAudioURL(showValidation: true) } }
             .onChange(of: draft.remindersEnabled) { _, _ in persistReminderSettings() }
@@ -75,7 +85,7 @@ struct PartySettingsView: View {
         let activity = store.meaningfulActivityAt
         Task { @MainActor in
             do {
-                let granted = try await ReminderService.schedule(settings: settings, lastActivity: activity)
+                let granted = try await ReminderService.schedule(settings: settings, lastActivity: activity, pausedUntil: ReminderService.storedPause())
                 guard store.settings.remindersEnabled == settings.remindersEnabled,
                       store.settings.reminderDays == settings.reminderDays,
                       store.settings.reminderHour == settings.reminderHour,

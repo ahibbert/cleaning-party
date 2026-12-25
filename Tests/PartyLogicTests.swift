@@ -179,6 +179,55 @@ final class PartyLogicTests: XCTestCase {
         seated.capacityMode = .light
         XCTAssertTrue(seated.lightEffortOnly)
     }
+    func testRhythmTitlesUseHouseholdWords() {
+        XCTAssertEqual(PartyLogic.rhythmTitle(0), "Whenever useful")
+        XCTAssertEqual(PartyLogic.rhythmTitle(1), "Every day")
+        XCTAssertEqual(PartyLogic.rhythmTitle(2), "Every couple of days")
+        XCTAssertEqual(PartyLogic.rhythmTitle(3), "Every few days")
+        XCTAssertEqual(PartyLogic.rhythmTitle(7), "About weekly")
+        XCTAssertEqual(PartyLogic.rhythmTitle(14), "About fortnightly")
+        XCTAssertEqual(PartyLogic.rhythmTitle(30), "About monthly")
+        XCTAssertEqual(PartyLogic.rhythmTitle(90), "Every few months")
+        XCTAssertEqual(PartyLogic.rhythmTitle(5), "Every 5 days")
+    }
+    func testScheduleHonoursAnActiveSkipAndItsUndo() {
+        var recurring = task; recurring.frequencyDays = 7
+        let done = session([timing(scope: .full, completed: true, duration: 60)])
+        let now = date.addingTimeInterval(8 * 86400) // rhythm says ready
+        XCTAssertEqual(PartyLogic.schedule(recurring, sessions: [done], now: now).state, .ready)
+        let skip = CycleSkip(taskID: recurring.id, skippedAt: now, resumeAfter: date.addingTimeInterval(14 * 86400))
+        let paused = PartyLogic.schedule(recurring, sessions: [done], now: now, skips: [skip])
+        XCTAssertEqual(paused.state, .fresh)
+        XCTAssertEqual(paused.nextSuggestedAt, skip.resumeAfter)
+        XCTAssertTrue(PartyLogic.suggestionReason(recurring, sessions: [done], now: now, skips: [skip]).hasPrefix("Paused by you · back "))
+        let undo = CycleSkip(taskID: recurring.id, skippedAt: now, resumeAfter: skip.resumeAfter, undoneSkipID: skip.id)
+        XCTAssertEqual(PartyLogic.schedule(recurring, sessions: [done], now: now, skips: [skip, undo]).state, .ready)
+        // A lapsed skip changes nothing.
+        let lapsed = CycleSkip(taskID: recurring.id, skippedAt: date, resumeAfter: date.addingTimeInterval(86400))
+        XCTAssertEqual(PartyLogic.schedule(recurring, sessions: [done], now: now, skips: [lapsed]).state, .ready)
+    }
+    func testCycleSkipAndCapturedIdeaPayloadsRoundTrip() throws {
+        let skip = CycleSkip(taskID: "kitchen", skippedAt: date, resumeAfter: date.addingTimeInterval(7 * 86400))
+        XCTAssertEqual(try JSONDecoder().decode(CycleSkip.self, from: JSONEncoder().encode(skip)), skip)
+        var idea = CapturedIdea(title: "Wipe the skirting boards", createdAt: date)
+        XCTAssertEqual(try JSONDecoder().decode(CapturedIdea.self, from: JSONEncoder().encode(idea)), idea)
+        idea.convertedTaskID = "task-1"
+        XCTAssertTrue(idea.progressed(over: CapturedIdea(id: idea.id, title: idea.title, createdAt: date)))
+        XCTAssertFalse(CapturedIdea(id: idea.id, title: idea.title, createdAt: date).progressed(over: idea))
+    }
+    func testReminderPausePushesTheNextNudgePastThePause() {
+        var settings = PartySettings(); settings.reminderDays = 3; settings.reminderHour = 19; settings.reminderMinute = 0
+        let calendar = Calendar(identifier: .gregorian)
+        let unpaused = ReminderService.nextDate(settings: settings, lastActivity: date, now: date, calendar: calendar)
+        XCTAssertNotNil(unpaused)
+        let pause = date.addingTimeInterval(10 * 86400)
+        let paused = ReminderService.nextDate(settings: settings, lastActivity: date, now: date, calendar: calendar, pausedUntil: pause)
+        XCTAssertNotNil(paused)
+        XCTAssertGreaterThan(paused!, pause)
+        // A pause that has already lapsed changes nothing.
+        let lapsed = ReminderService.nextDate(settings: settings, lastActivity: date, now: date, calendar: calendar, pausedUntil: date.addingTimeInterval(-86400))
+        XCTAssertEqual(lapsed, unpaused)
+    }
 }
 
 @MainActor
@@ -365,5 +414,62 @@ final class PartyStoreTests: XCTestCase {
         XCTAssertFalse(store.planning.lightEffortOnly)
         let restored = PartyStore(fileURL: url, now: { date })
         XCTAssertEqual(restored.planning.capacityMode, .any)
+    }
+    func testSkipCycleRestsTheTaskForOneIntervalAndUndoRestoresIt() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        var recurring = HouseholdTask(id: "weekly", name: "Weekly thing", estimateMinutes: 5)
+        recurring.frequencyDays = 7
+        store.upsert(recurring)
+        let done = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60,
+            work: [TaskTiming(taskID: "weekly", scope: .full, title: "Weekly thing", completed: true, durationSeconds: 60, finishedAt: date)], endedAt: date)
+        store.merge(tasks: [], sessions: [done], settings: nil)
+        let stored = store.tasks.first { $0.id == "weekly" }!
+        XCTAssertEqual(store.schedule(stored).nextSuggestedAt, date.addingTimeInterval(7 * 86400))
+        store.skipCycle(taskID: "weekly")
+        XCTAssertEqual(store.schedule(stored).nextSuggestedAt, date.addingTimeInterval(14 * 86400))
+        XCTAssertEqual(store.schedule(stored).state, .fresh)
+        XCTAssertTrue(store.suggestionReason(stored).hasPrefix("Paused by you · back "))
+        let skip = store.activeCycleSkip(for: "weekly")
+        XCTAssertNotNil(skip)
+        store.undoCycleSkip(id: skip!.id)
+        XCTAssertNil(store.activeCycleSkip(for: "weekly"))
+        XCTAssertEqual(store.schedule(stored).nextSuggestedAt, date.addingTimeInterval(7 * 86400))
+        // Skips survive a relaunch and a household merge keeps both devices' records.
+        store.skipCycle(taskID: "weekly")
+        XCTAssertEqual(PartyStore(fileURL: url, now: { date }).cycleSkips.count, store.cycleSkips.count)
+        let other = CycleSkip(taskID: "weekly", skippedAt: date, resumeAfter: date.addingTimeInterval(30 * 86400))
+        store.merge(tasks: [], sessions: [], settings: nil, cycleSkips: [other])
+        XCTAssertTrue(store.cycleSkips.contains(other))
+    }
+    func testCaptureConvertAndDismissIdeas() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 5000)
+        let store = PartyStore(fileURL: url, now: { date })
+        store.captureIdea(title: "   ")
+        XCTAssertTrue(store.openIdeas.isEmpty)
+        store.captureIdea(title: "  Wipe the skirting boards  ")
+        XCTAssertEqual(store.openIdeas.map(\.title), ["Wipe the skirting boards"])
+        let idea = store.openIdeas[0]
+        let taskID = store.convertIdea(id: idea.id)
+        XCTAssertNotNil(taskID)
+        XCTAssertTrue(store.openIdeas.isEmpty)
+        let converted = store.tasks.first { $0.id == taskID }
+        XCTAssertEqual(converted?.name, "Wipe the skirting boards")
+        XCTAssertEqual(converted?.smallTitle, "Wipe the skirting boards")
+        XCTAssertEqual(converted?.effort, .unknown)
+        XCTAssertTrue(store.candidates(size: .small, minutes: 5).contains { $0.taskID == taskID })
+        XCTAssertNil(store.convertIdea(id: idea.id)) // double-convert is a no-op
+        store.captureIdea(title: "Second note")
+        let second = store.openIdeas[0]
+        store.dismissIdea(id: second.id)
+        XCTAssertTrue(store.openIdeas.isEmpty)
+        XCTAssertEqual(store.capturedIdeas.count, 2) // dismissal is a flag, not a delete
+        // Two devices capturing concurrently: the merge keeps both notes.
+        let remote = CapturedIdea(title: "From the other phone", createdAt: date)
+        store.merge(tasks: [], sessions: [], settings: nil, capturedIdeas: [remote])
+        XCTAssertEqual(store.openIdeas.map(\.title), ["From the other phone"])
+        XCTAssertEqual(PartyStore(fileURL: url, now: { date }).capturedIdeas.count, 3)
     }
 }

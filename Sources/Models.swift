@@ -171,6 +171,12 @@ struct TimingStatistics {
 }
 
 enum PartyLogic {
+    static let resumeDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter
+    }()
     static func effectiveSessions(_ sessions: [PartySession]) -> [PartySession] {
         let corrected = Set(sessions.compactMap(\.correctedTimingID))
         return sessions.filter { $0.correctedTimingID == nil }.map { session in
@@ -182,6 +188,22 @@ enum PartyLogic {
             return PartySession(id: session.id, size: session.size, targetSeconds: session.targetSeconds, elapsedSeconds: session.elapsedSeconds, work: work, endedAt: session.endedAt, pointsAwarded: session.pointsAwarded)
         }
     }
+    /// Household words for an elapsed-days rhythm. The model underneath is
+    /// days since the last full completion — nothing here promises weekdays
+    /// or seasons, because the engine cannot keep that promise.
+    static func rhythmTitle(_ days: Int) -> String {
+        switch days {
+        case ..<1: return "Whenever useful"
+        case 1: return "Every day"
+        case 2: return "Every couple of days"
+        case 3: return "Every few days"
+        case 7: return "About weekly"
+        case 14: return "About fortnightly"
+        case 30: return "About monthly"
+        case 90: return "Every few months"
+        default: return "Every \(days) days"
+        }
+    }
     /// The 1.2.0 points rule: points thank the work, never the duration.
     /// 3 for giving any time, +5 per completed item, +2 per item given time
     /// without completion ("time given" counts, as everywhere else here).
@@ -189,8 +211,12 @@ enum PartyLogic {
         guard work.contains(where: { $0.completed || $0.durationSeconds > 0 }) else { return 0 }
         return 3 + work.filter(\.completed).count * 5 + work.filter { !$0.completed && $0.durationSeconds > 0 }.count * 2
     }
-    static func schedule(_ task: HouseholdTask, sessions: [PartySession], quickCompletions: [QuickCompletion] = [], now: Date) -> TaskSchedule {
+    static func schedule(_ task: HouseholdTask, sessions: [PartySession], quickCompletions: [QuickCompletion] = [], now: Date, skips: [CycleSkip] = []) -> TaskSchedule {
         let latest = (effectiveSessions(sessions).flatMap(\.work).filter { $0.taskID == task.id && $0.scope == .full && $0.completed }.map(\.finishedAt) + quickCompletions.filter { $0.taskID == task.id }.map(\.completedAt)).max()
+        // A skip the user chose outranks the rhythm: done-for-now until it lapses.
+        if let skip = CycleSkip.activeSkip(in: skips, for: task.id, at: now) {
+            return TaskSchedule(state: .fresh, lastCompletedAt: latest, nextSuggestedAt: skip.resumeAfter)
+        }
         guard let days = task.frequencyDays else {
             return TaskSchedule(state: latest == nil ? .whenever : .fresh, lastCompletedAt: latest, nextSuggestedAt: nil)
         }
@@ -202,8 +228,11 @@ enum PartyLogic {
         let state: TaskReadiness = now >= next ? .ready : now >= next.addingTimeInterval(-warning) ? .upcoming : .fresh
         return TaskSchedule(state: state, lastCompletedAt: latest, nextSuggestedAt: next)
     }
-    static func suggestionReason(_ task: HouseholdTask, sessions: [PartySession], quickCompletions: [QuickCompletion] = [], now: Date) -> String {
-        let state = schedule(task, sessions: sessions, quickCompletions: quickCompletions, now: now)
+    static func suggestionReason(_ task: HouseholdTask, sessions: [PartySession], quickCompletions: [QuickCompletion] = [], now: Date, skips: [CycleSkip] = []) -> String {
+        if let skip = CycleSkip.activeSkip(in: skips, for: task.id, at: now) {
+            return "Paused by you · back \(resumeDateFormatter.string(from: skip.resumeAfter))"
+        }
+        let state = schedule(task, sessions: sessions, quickCompletions: quickCompletions, now: now, skips: skips)
         let priority = task.priority == .unset ? "" : "\(task.priority.title) priority · "
         switch state.state {
         case .ready: return priority + (state.lastCompletedAt == nil ? "A fresh place to start" : "Ready for another reset")

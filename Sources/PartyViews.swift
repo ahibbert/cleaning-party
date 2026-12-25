@@ -18,6 +18,11 @@ struct PartyRootView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("CleaningPartyOpenSettings"))) { _ in selectedTab = 3 }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("CleaningPartyOpenHome"))) { _ in selectedTab = 0; homeNavigationID = UUID() }
+            .onReceive(NotificationCenter.default.publisher(for: .cleaningPartyStartSmallestThing)) { _ in
+                selectedTab = 0; homeNavigationID = UUID()
+                if store.active == nil { _ = store.startSmallestThing() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .cleaningPartyReminderReschedule)) { _ in rescheduleReminder() }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in rescheduleReminder() }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in rescheduleReminder() }
             .onAppear { rescheduleReminder() }
@@ -26,7 +31,7 @@ struct PartyRootView: View {
     }
     private func rescheduleReminder() {
         let settings = store.settings, activity = store.meaningfulActivityAt
-        Task { _ = try? await ReminderService.schedule(settings: settings, lastActivity: activity) }
+        Task { _ = try? await ReminderService.schedule(settings: settings, lastActivity: activity, pausedUntil: ReminderService.storedPause()) }
     }
 
 }
@@ -40,6 +45,7 @@ struct PartyHomeView: View {
     private var mix: Bool { store.planning.mix }
     @State private var editingSmallTask: HouseholdTask?
     @State private var browsing = false
+    @State private var ideaDraft = ""
     @State private var showSetupSheet = false
     @AppStorage(PartyLocalKeys.welcomeBackShownFor) private var welcomeBackShownFor = 0.0
     @AppStorage(PartyLocalKeys.setupCardDismissed) private var setupCardDismissed = false
@@ -83,6 +89,16 @@ struct PartyHomeView: View {
                             PartyIcon(symbol: "hifispeaker.fill", index: 1)
                           }
                           PartyHeading(eyebrow: "Cleaning Party", title: "Hey, you.\nReady to party?", subtitle: "Little efforts make a lovely home.", showsBrandMark: true)
+                        }
+                        HStack(spacing: 10) {
+                            TextField("Notice something? Pop it here…", text: $ideaDraft)
+                                .textFieldStyle(.roundedBorder).submitLabel(.done)
+                                .onSubmit { captureIdea() }
+                                .accessibilityIdentifier("captureIdeaField")
+                            Button("Add") { captureIdea() }
+                                .font(.headline).frame(minHeight: 44)
+                                .disabled(ideaDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                .accessibilityIdentifier("captureIdeaAdd")
                         }
                         Text("CHOOSE YOUR PARTY").font(.caption.weight(.heavy)).tracking(1.5)
                         ViewThatFits(in: .horizontal) {
@@ -172,6 +188,11 @@ struct PartyHomeView: View {
                     .font(.headline).frame(minHeight: 44).accessibilityIdentifier("welcomeBackBrowse")
             }
         }.frame(maxWidth: .infinity, alignment: .leading).partyCard()
+    }
+
+    private func captureIdea() {
+        store.captureIdea(title: ideaDraft)
+        ideaDraft = ""
     }
 
     private func markWelcomeBackShown() {
