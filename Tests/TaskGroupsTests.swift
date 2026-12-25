@@ -397,4 +397,116 @@ final class TaskGroupsTests: XCTestCase {
         XCTAssertEqual(summary.elapsedText, "1 hr 5 min")
         XCTAssertTrue(summary.shareText.contains("1 of 2 tasks done together in 1 hr 5 min."))
     }
+
+    private func twoMemberParty(t0: Date) -> (GroupParty, GroupMember, GroupMember) {
+        let aydin = GroupMember(id: "a", name: "Aydin")
+        let bec = GroupMember(id: "b", name: "Bec")
+        func item(_ id: String, _ title: String) -> PartyItem {
+            PartyItem(taskID: id, scope: .full, title: title, estimateMinutes: 5, steps: ["Step one.", "Step two."], symbol: "sparkles")
+        }
+        let party = GroupParty(groupID: UUID(), generation: 1, name: "Weekly Refresh",
+                               items: [item("one", "Balcony"), item("two", "Bins")],
+                               startedAt: t0, starter: aydin, members: [aydin, bec])
+        return (party, aydin, bec)
+    }
+
+    func testUncompleteOnlyByTheCheckingMember() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var (party, aydin, bec) = twoMemberParty(t0: t0)
+        try party.apply(.complete(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(60))
+        XCTAssertThrowsError(try party.apply(.uncomplete(partyID: party.id, taskID: "one"), by: bec, at: t0.addingTimeInterval(120))) {
+            XCTAssertEqual($0 as? GroupFailure, .notYours)
+        }
+        try party.apply(.uncomplete(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(180))
+        XCTAssertNil(party.effectiveCompletions["one"])
+        XCTAssertNotNil(party.completions["one"]) // the check stays in the record; the retraction speaks
+        XCTAssertEqual(party.retractions?.count, 1)
+        XCTAssertTrue(party.isActive)
+        try party.apply(.uncomplete(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(240))
+        XCTAssertEqual(party.retractions?.count, 1)
+    }
+
+    func testRetractingTheCompletingCheckReopensTheParty() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var (party, aydin, bec) = twoMemberParty(t0: t0)
+        try party.apply(.complete(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(60))
+        try party.apply(.complete(partyID: party.id, taskID: "two"), by: bec, at: t0.addingTimeInterval(120))
+        XCTAssertTrue(party.isComplete); XCTAssertFalse(party.isActive)
+        try party.apply(.uncomplete(partyID: party.id, taskID: "two"), by: bec, at: t0.addingTimeInterval(180))
+        XCTAssertTrue(party.isActive)
+        XCTAssertFalse(party.isComplete)
+        XCTAssertNil(party.quickCompletion(for: "two"))
+        XCTAssertNotNil(party.quickCompletion(for: "one"))
+        var (ended, aydin2, _) = twoMemberParty(t0: t0)
+        try ended.apply(.complete(partyID: ended.id, taskID: "one"), by: aydin2, at: t0.addingTimeInterval(60))
+        try ended.apply(.end(partyID: ended.id), by: aydin2, at: t0.addingTimeInterval(120))
+        XCTAssertThrowsError(try ended.apply(.uncomplete(partyID: ended.id, taskID: "one"), by: aydin2, at: t0.addingTimeInterval(180))) {
+            XCTAssertEqual($0 as? GroupFailure, .closed)
+        }
+    }
+
+    func testMergeCannotResurrectARetractedCheck() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var (party, aydin, bec) = twoMemberParty(t0: t0)
+        try party.apply(.complete(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(60))
+        try party.apply(.complete(partyID: party.id, taskID: "two"), by: bec, at: t0.addingTimeInterval(120))
+        let completed = party
+        try party.apply(.uncomplete(partyID: party.id, taskID: "two"), by: bec, at: t0.addingTimeInterval(180))
+        let reopened = party
+        var state = GroupState(records: [], parties: [reopened])
+        state.merge(GroupState(records: [], parties: [completed]))
+        XCTAssertTrue(state.parties[0].isActive)
+        XCTAssertNil(state.parties[0].effectiveCompletions["two"])
+        var forward = GroupState(records: [], parties: [completed])
+        forward.merge(GroupState(records: [], parties: [reopened]))
+        XCTAssertTrue(forward.parties[0].isActive)
+        XCTAssertEqual(forward.parties[0].retractions?.count, 1)
+    }
+
+    func testPauseHereAndResumeAreLatestWins() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var (party, aydin, bec) = twoMemberParty(t0: t0)
+        XCTAssertNil(party.currentPause(for: "one"))
+        try party.apply(.pauseHere(partyID: party.id, taskID: "one", stepIndex: 1), by: bec, at: t0.addingTimeInterval(60))
+        XCTAssertEqual(party.currentPause(for: "one")?.stepIndex, 1)
+        XCTAssertEqual(party.currentPause(for: "one")?.memberID, "b")
+        XCTAssertThrowsError(try party.apply(.pauseHere(partyID: party.id, taskID: "one", stepIndex: 5), by: aydin, at: t0.addingTimeInterval(90))) {
+            XCTAssertEqual($0 as? GroupFailure, .invalid)
+        }
+        try party.apply(.resumeItem(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(120))
+        XCTAssertNil(party.currentPause(for: "one"))
+        XCTAssertEqual(party.pauses?.count, 2)
+        XCTAssertTrue(party.valid)
+    }
+
+    func testBiteScopePartyIsValidAndLegacyPayloadDecodes() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let aydin = GroupMember(id: "a", name: "Aydin")
+        func item(_ id: String, _ title: String) -> PartyItem {
+            PartyItem(taskID: id, scope: .bite, title: title, estimateMinutes: 2, steps: [], symbol: "sparkles")
+        }
+        let bites = GroupParty(groupID: UUID(), generation: 1, name: "Small pieces",
+                               items: [item("one", "One small piece"), item("two", "Another small piece")],
+                               startedAt: t0, starter: aydin, members: [aydin])
+        XCTAssertTrue(bites.valid)
+        let encoded = try JSONEncoder().encode(bites)
+        var json = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+        json.removeValue(forKey: "retractions"); json.removeValue(forKey: "pauses")
+        let legacy = try JSONDecoder().decode(GroupParty.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(legacy.retractions); XCTAssertNil(legacy.pauses)
+        XCTAssertTrue(legacy.valid)
+        XCTAssertEqual(legacy, bites)
+    }
+
+    func testRetractedChecksVanishFromTheSummary() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var (party, aydin, bec) = twoMemberParty(t0: t0)
+        try party.apply(.complete(partyID: party.id, taskID: "one"), by: aydin, at: t0.addingTimeInterval(60))
+        try party.apply(.complete(partyID: party.id, taskID: "two"), by: bec, at: t0.addingTimeInterval(120))
+        try party.apply(.uncomplete(partyID: party.id, taskID: "two"), by: bec, at: t0.addingTimeInterval(180))
+        let summary = party.summary
+        XCTAssertEqual(summary.completedTasks, 1)
+        XCTAssertEqual(summary.tallies.map(\.member.name), ["Aydin"])
+        XCTAssertEqual(summary.orderedTaskTitles, ["Balcony"])
+    }
 }

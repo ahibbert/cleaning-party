@@ -83,7 +83,7 @@ struct TaskGroupsView: View {
     }
 
     private func activePartyCard(_ party: GroupParty) -> some View {
-        let done = party.completions.count
+        let done = party.effectiveCompletions.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack { Label(party.name, systemImage: "person.2.fill").font(.headline); Spacer(); Text("Join or resume ›").font(.caption.weight(.semibold)) }
             Text("Started by \(party.starter.name) · \(done) of \(party.items.count) done")
@@ -106,7 +106,7 @@ struct TaskGroupsView: View {
             if template == TaskGroupTemplate.weekly { Text("Suggested extra weekly cleaning tasks: floor trash, floor items, and upstairs floors. Edit these proposals to suit your home.").font(.caption).foregroundStyle(.secondary) }
             if let running = store.groupState.activeParty(for: template.id) {
                 NavigationLink { GroupPartyView(partyID: running.id) } label: {
-                    Label("Open active party · \(running.completions.count) of \(running.items.count) done", systemImage: "arrow.turn.down.right")
+                    Label("Open active party · \(running.effectiveCompletions.count) of \(running.items.count) done", systemImage: "arrow.turn.down.right")
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }.accessibilityIdentifier("openGroup-\(template.id.uuidString)")
             } else {
@@ -114,6 +114,10 @@ struct TaskGroupsView: View {
                     Label("Start \(template.name)", systemImage: "sparkles").frame(maxWidth: .infinity, minHeight: 48)
                 }.buttonStyle(PartyButtonStyle()).disabled(!nameReady || store.lifecycleMutationBlocked || cloud.busy || busy || selected.isEmpty || selected.count != template.taskIDs.count)
                     .accessibilityIdentifier("startGroup-\(template.id.uuidString)")
+                Button { start(template, scope: .bite) } label: {
+                    Label("Start with smaller pieces", systemImage: "scissors").frame(maxWidth: .infinity, minHeight: 44)
+                }.font(.headline).disabled(!nameReady || store.lifecycleMutationBlocked || cloud.busy || busy || selected.isEmpty || selected.count != template.taskIDs.count)
+                    .accessibilityIdentifier("startGroupBites-\(template.id.uuidString)")
             }
         }.partyCard()
     }
@@ -123,7 +127,7 @@ struct TaskGroupsView: View {
             NavigationLink { GroupPartyView(partyID: party.id, showsHistory: true) } label: {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(party.name).font(.headline)
-                    Text("\(party.completions.count) of \(party.items.count) tasks · \((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))")
+                    Text("\(party.effectiveCompletions.count) of \(party.items.count) tasks · \((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))")
                         .font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.buttonStyle(.plain)
@@ -154,7 +158,7 @@ struct TaskGroupsView: View {
         }
     }
 
-    private func start(_ template: TaskGroupTemplate) {
+    private func start(_ template: TaskGroupTemplate, scope: TaskScope = .full) {
         guard !busy, !cloud.busy, !store.lifecycleMutationBlocked, nameReady,
               store.groupState.templates.contains(where: { $0.id == template.id }) else { return }
         let startingMemberID = store.groupMemberID
@@ -162,7 +166,7 @@ struct TaskGroupsView: View {
         Task {
             defer { busy = false }
             do {
-                let party = try await cloud.performGroup(.start(groupID: template.id), name: cleanName, store: store)
+                let party = try await cloud.performGroup(.start(groupID: template.id), name: cleanName, store: store, scope: scope)
                 guard store.groupMemberID == startingMemberID else { return }
                 guard party.isActive, store.groupState.activeParty(for: template.id)?.id == party.id else {
                     errorMessage = "That party has wrapped up. See history below or start a fresh party."
@@ -276,7 +280,7 @@ struct GroupPartyView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         PartyHeading(eyebrow: party.isActive ? "A shared little rhythm" : "Saved in your history", title: party.name, subtitle: party.isActive ? "One checklist for everyone in this party." : "This party’s task snapshot and progress are kept here.")
-                        HStack { Label("Started by \(party.starter.name)", systemImage: "person.fill"); Spacer(); Text("\(party.completions.count) / \(party.items.count) done") }.font(.subheadline).partyCard()
+                        HStack { Label("Started by \(party.starter.name)", systemImage: "person.fill"); Spacer(); Text("\(party.effectiveCompletions.count) / \(party.items.count) done") }.font(.subheadline).partyCard()
                         if party.isActive && !isMember {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("YOUR NAME FOR THIS PARTY").font(.caption.weight(.heavy))
@@ -345,14 +349,50 @@ struct GroupPartyView: View {
     }
 
     @ViewBuilder private func checklistRow(_ item: PartyItem, party: GroupParty) -> some View {
-        let check = party.completions[item.taskID]
+        let check = party.effectiveCompletions[item.taskID]
+        let pause = party.currentPause(for: item.taskID)
+        let pauseMemberName = pause.flatMap { p in party.members.first(where: { $0.id == p.memberID })?.name }
         let canAct = party.isActive && isMember && check == nil
+        let canUntick = (check.map { $0.member.id == store.groupMemberID } ?? false) && (party.isActive || party.isComplete)
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: check == nil ? "circle" : "checkmark.circle.fill").font(.title3).foregroundStyle(check == nil ? PartyTheme.coral : PartyTheme.mint).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(item.title).font(.headline).foregroundStyle(PartyTheme.ink)
                 if let check { Text("Done by \(check.member.name) · \(check.completedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary) }
-                else if !item.steps.isEmpty { Text(item.steps.joined(separator: "\n")).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                else if let pause {
+                    Text("Paused here — step \(pause.stepIndex + 1) of \(max(1, item.steps.count)), by \(pauseMemberName ?? "a member")").font(.caption).foregroundStyle(.secondary)
+                } else if !item.firstAction.isEmpty {
+                    Text("First: \(item.firstAction)").font(.subheadline).foregroundStyle(.secondary)
+                }
+                if !item.steps.isEmpty {
+                    DisclosureGroup("Steps") {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(Array(item.steps.enumerated()), id: \.offset) { index, step in
+                                HStack(alignment: .top, spacing: 8) {
+                                    Text("\(index + 1). \(step)").font(.subheadline).foregroundStyle(.secondary)
+                                    Spacer(minLength: 0)
+                                    if party.isActive && isMember && check == nil && pause == nil {
+                                        Button("Pause here") { perform(.pauseHere(partyID: party.id, taskID: item.taskID, stepIndex: index)) }
+                                            .font(.caption).disabled(busy || cloud.busy || store.lifecycleMutationBlocked)
+                                            .accessibilityIdentifier("pauseGroupTask-\(item.taskID)-\(index)")
+                                    }
+                                }
+                            }
+                        }.padding(.top, 4)
+                    }.font(.subheadline)
+                }
+                if party.isActive && isMember && check == nil && pause != nil {
+                    Button("Resume") { perform(.resumeItem(partyID: party.id, taskID: item.taskID)) }
+                        .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                        .disabled(busy || cloud.busy || store.lifecycleMutationBlocked)
+                        .accessibilityIdentifier("resumeGroupTask-\(item.taskID)")
+                }
+                if canUntick {
+                    Button("Undo my tick") { perform(.uncomplete(partyID: party.id, taskID: item.taskID)) }
+                        .font(.subheadline).frame(minHeight: 44)
+                        .disabled(busy || cloud.busy || store.lifecycleMutationBlocked)
+                        .accessibilityIdentifier("uncompleteGroupTask-\(item.taskID)")
+                }
             }
             Spacer(minLength: 0)
             if canAct {
@@ -485,7 +525,7 @@ struct GroupHomeResumeSection: View {
                 Text("GROUP PARTIES IN PROGRESS").font(.caption.weight(.heavy)).tracking(1.2)
                 ForEach(store.groupState.activeParties) { party in
                     NavigationLink { GroupPartyView(partyID: party.id) } label: {
-                        Label("\(party.name) · \(party.completions.count) of \(party.items.count) done", systemImage: "person.2.fill")
+                        Label("\(party.name) · \(party.effectiveCompletions.count) of \(party.items.count) done", systemImage: "person.2.fill")
                             .font(.headline).foregroundStyle(PartyTheme.ink).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).partyCard()
                     }.buttonStyle(.plain).accessibilityIdentifier("homeGroup-\(party.id.uuidString)")
                 }

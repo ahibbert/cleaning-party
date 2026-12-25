@@ -1157,7 +1157,7 @@ extension PartyStore {
 
     /// Construct a proposal, without publishing a celebration, check or reward.
     /// The caller supplies the original slot on retry, even after a lost response.
-    func groupProposal(_ action: GroupAction, name: String, expectedSlot: UUID? = nil) throws -> GroupParty {
+    func groupProposal(_ action: GroupAction, name: String, expectedSlot: UUID? = nil, scope: TaskScope = .full) throws -> GroupParty {
         guard !widgetMutationsBlocked else { throw GroupFailure.unavailable }
         let member = GroupMember(id: groupMemberID, name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(50)))
         guard member.valid else { throw GroupFailure.invalid }
@@ -1170,7 +1170,7 @@ extension PartyStore {
             let choices = availableGroupTasks(template)
             guard choices.count == template.taskIDs.count else { throw GroupFailure.missing }
             let items = choices.map { task in
-                return PartyLogic.item(task, scope: .full, sessions: sessions, exclusions: timingExclusions, overrides: localPlanningOverrides)
+                return PartyLogic.item(task, scope: scope, sessions: sessions, exclusions: timingExclusions, overrides: localPlanningOverrides)
             }
             guard !items.isEmpty else { throw GroupFailure.empty }
             let party = GroupParty(groupID: groupID, generation: groupState.nextGeneration(for: groupID),
@@ -1190,7 +1190,7 @@ extension PartyStore {
             guard party.valid else { throw GroupFailure.invalid }
             guard expectedSlot == nil || expectedSlot == party.id else { throw GroupFailure.closed }
             return party
-        case .join(let id), .complete(let id, _), .end(let id):
+        case .join(let id), .complete(let id, _), .end(let id), .uncomplete(let id, _), .pauseHere(let id, _, _), .resumeItem(let id, _):
             guard var run = groupState.parties.first(where: { $0.id == id }) else { throw GroupFailure.missing }
             if case let .complete(_, taskID) = action, active?.plan.items.contains(where: { $0.taskID == taskID }) == true {
                 throw GroupFailure.timed
@@ -1224,12 +1224,31 @@ extension PartyStore {
         return save()
     }
 
+    /// Appends the undo of a group check's derived quick completion. The
+    /// check itself is retracted in the party record; this unwinds the
+    /// recurrence/points effect. Earned stickers are never clawed back.
+    func appendGroupRetractionUndo(_ undo: QuickCompletion) {
+        guard !persistenceBlocked,
+              quickCompletions.contains(where: { $0.id == undo.undoneCompletionID }),
+              !quickCompletions.contains(where: { $0.id == undo.id }),
+              !quickCompletions.contains(where: { $0.undoneCompletionID == undo.undoneCompletionID }) else { return }
+        collections.quickCompletions.append(undo)
+        save()
+    }
+
     func performLocalGroup(_ action: GroupAction, name: String) throws -> GroupParty {
         guard collections.cloudHousehold == nil else { throw GroupFailure.unavailable }
+        var undoTarget: QuickCompletion?
+        if case let .uncomplete(partyID, taskID) = action {
+            undoTarget = groupState.parties.first(where: { $0.id == partyID })?.quickCompletion(for: taskID)
+        }
         let result = try groupProposal(action, name: name)
         let quick: QuickCompletion?
         if case let .complete(_, taskID) = action { quick = result.quickCompletion(for: taskID) } else { quick = nil }
         guard commitGroup(result, quick: quick, reward: quick.map(groupReward)) else { throw GroupFailure.unsaved }
+        if let undoTarget {
+            appendGroupRetractionUndo(QuickCompletion(id: UUID(), taskID: undoTarget.taskID, title: undoTarget.title, completedAt: now(), undoneCompletionID: undoTarget.id))
+        }
         return result
     }
 }

@@ -55,16 +55,39 @@ struct GroupCheck: Codable, Equatable {
     let completedAt: Date
 }
 
+/// An undo of one check, recorded — never a deletion. Sync can only ever
+/// add retractions, so a late read can never resurrect a retracted check,
+/// and a retraction itself can never be silently undone by sync.
+struct GroupRetraction: Codable, Equatable {
+    let completionID: UUID
+    let taskID: String
+    let retractedBy: String
+    let retractedAt: Date
+}
+
+/// A "pause here" marker at a step, or its resume (a later record with
+/// resumed = true). Append-only; the latest record per task wins.
+struct GroupItemPause: Codable, Equatable {
+    let taskID: String
+    let memberID: String
+    let stepIndex: Int
+    let at: Date
+    var resumed: Bool = false
+}
+
 enum GroupAction {
     case start(groupID: UUID)
     case rerun(sourcePartyID: UUID)
     case join(partyID: UUID)
     case complete(partyID: UUID, taskID: String)
+    case uncomplete(partyID: UUID, taskID: String)
+    case pauseHere(partyID: UUID, taskID: String, stepIndex: Int)
+    case resumeItem(partyID: UUID, taskID: String)
     case end(partyID: UUID)
 }
 
 enum GroupFailure: LocalizedError {
-    case missing, empty, closed, joinFirst, unavailable, invalid, unsaved, timed, busy
+    case missing, empty, closed, joinFirst, unavailable, invalid, unsaved, timed, busy, notYours
     var errorDescription: String? {
         switch self {
         case .missing: "This group has changed. Open Groups again to see what’s available."
@@ -76,6 +99,7 @@ enum GroupFailure: LocalizedError {
         case .unsaved: "We couldn’t save this change. Check your storage and refresh the party."
         case .timed: "This task is in your timed party. Wrap up the timer first."
         case .busy: "Your household is syncing. Try again in a moment."
+        case .notYours: "Only the person who ticked this task can untick it."
         }
     }
 }
@@ -90,19 +114,36 @@ struct GroupParty: Codable, Identifiable, Equatable {
     var members: [GroupMember]
     var completions: [String: GroupCheck] = [:]
     var endedAt: Date?
+    // Optional so every 1.1.0 CPGroupParty payload decodes unchanged.
+    var retractions: [GroupRetraction]? = nil
+    var pauses: [GroupItemPause]? = nil
     static func slot(_ group: UUID, _ generation: Int) -> UUID {
         GroupIdentity.id("group-party/\(group.uuidString)/\(generation)")
     }
     var id: UUID { Self.slot(groupID, generation) }
-    var isComplete: Bool { !items.isEmpty && completions.count == items.count }
+    /// Checks that still count: the raw map minus retracted completion IDs.
+    var effectiveCompletions: [String: GroupCheck] {
+        let retracted = Set((retractions ?? []).map(\.completionID))
+        return completions.filter { !retracted.contains($0.value.completionID) }
+    }
+    var isComplete: Bool { !items.isEmpty && effectiveCompletions.count == items.count }
     var isActive: Bool { endedAt == nil }
+    /// The current pause for an item, if any: latest record wins, and a
+    /// resume record clears it. Pure derivation, shared by view and tests.
+    func currentPause(for taskID: String) -> GroupItemPause? {
+        (pauses ?? []).filter { $0.taskID == taskID }
+            .max { ($0.at, $0.memberID) < ($1.at, $1.memberID) }
+            .flatMap { $0.resumed ? nil : $0 }
+    }
     var valid: Bool {
         let ids = Set(items.map(\.taskID))
         return generation > 0 && generation < Int.max && !name.isEmpty && name.count <= 120 &&
             (1...30).contains(items.count) && ids.count == items.count &&
-            items.allSatisfy { !$0.taskID.isEmpty && !$0.title.isEmpty && $0.scope == .full } &&
+            items.allSatisfy { !$0.taskID.isEmpty && !$0.title.isEmpty } &&
             members.first == starter && members.allSatisfy(\.valid) && Set(members.map(\.id)).count == members.count &&
             completions.allSatisfy { ids.contains($0.key) && members.contains($0.value.member) } &&
+            (retractions ?? []).allSatisfy { r in completions.values.contains { $0.completionID == r.completionID } && members.contains { $0.id == r.retractedBy } } &&
+            (pauses ?? []).allSatisfy { pause in ids.contains(pause.taskID) && members.contains { $0.id == pause.memberID } && pause.stepIndex >= 0 } &&
             !(isComplete && isActive)
     }
 
@@ -128,6 +169,29 @@ struct GroupParty: Codable, Identifiable, Equatable {
             guard let member = members.first(where: { $0.id == actor.id }) else { throw GroupFailure.joinFirst }
             completions[taskID] = GroupCheck(completionID: UUID(), member: member, completedAt: now)
             if isComplete { endedAt = now }
+        case let .uncomplete(party, taskID):
+            guard party == id, items.contains(where: { $0.taskID == taskID }) else { throw GroupFailure.missing }
+            guard let check = effectiveCompletions[taskID] else { return } // Not ticked, or already unticked.
+            guard check.member.id == actor.id else { throw GroupFailure.notYours }
+            // Live parties can always untick. A party that ended *by
+            // completing* reopens when its completing check is retracted;
+            // a party ended early stays closed.
+            guard isActive || isComplete else { throw GroupFailure.closed }
+            let reopens = isComplete
+            retractions = (retractions ?? []) + [GroupRetraction(completionID: check.completionID, taskID: taskID, retractedBy: actor.id, retractedAt: now)]
+            if reopens { endedAt = nil }
+        case let .pauseHere(party, taskID, stepIndex):
+            guard party == id, let item = items.first(where: { $0.taskID == taskID }) else { throw GroupFailure.missing }
+            guard isActive else { throw GroupFailure.closed }
+            guard members.contains(where: { $0.id == actor.id }) else { throw GroupFailure.joinFirst }
+            guard stepIndex >= 0 && stepIndex < max(1, item.steps.count) else { throw GroupFailure.invalid }
+            pauses = (pauses ?? []) + [GroupItemPause(taskID: taskID, memberID: actor.id, stepIndex: stepIndex, at: now)]
+        case let .resumeItem(party, taskID):
+            guard party == id, items.contains(where: { $0.taskID == taskID }) else { throw GroupFailure.missing }
+            guard isActive else { throw GroupFailure.closed }
+            guard members.contains(where: { $0.id == actor.id }) else { throw GroupFailure.joinFirst }
+            guard let current = currentPause(for: taskID) else { return }
+            pauses = (pauses ?? []) + [GroupItemPause(taskID: taskID, memberID: current.memberID, stepIndex: current.stepIndex, at: now, resumed: true)]
         case .end(let party):
             guard party == id else { throw GroupFailure.missing }
             guard isActive else { return }
@@ -141,7 +205,7 @@ struct GroupParty: Codable, Identifiable, Equatable {
     }
 
     func quickCompletion(for taskID: String) -> QuickCompletion? {
-        guard let check = completions[taskID], let item = items.first(where: { $0.taskID == taskID }) else { return nil }
+        guard let check = effectiveCompletions[taskID], let item = items.first(where: { $0.taskID == taskID }) else { return nil }
         return QuickCompletion(id: check.completionID,
                                taskID: taskID, title: item.title, completedAt: check.completedAt, undoneCompletionID: nil)
     }
@@ -196,11 +260,19 @@ struct GroupState: Codable, Equatable {
         for run in incoming.parties {
             if let i = parties.firstIndex(where: { $0.id == run.id }) {
                 // Successive confirmed CloudKit revisions can only add members,
-                // mark tasks and close. Late reads must not undo any of those.
+                // mark tasks, close, retract marks and record pauses. Late
+                // reads must not undo any of those. A retraction of the
+                // completing check may also reopen a completed party.
                 let old = parties[i]
-                if old.isActive && old.sameSnapshot(as: run) &&
+                let oldRetractions = Set((old.retractions ?? []).map(\.completionID))
+                let newRetractions = Set((run.retractions ?? []).map(\.completionID))
+                let reopens = !old.isActive && old.isComplete && run.isActive && newRetractions.count > oldRetractions.count
+                if old.sameSnapshot(as: run) &&
                     run.members.starts(with: old.members) &&
-                    old.completions.allSatisfy({ run.completions[$0.key] == $0.value }) {
+                    old.completions.allSatisfy({ run.completions[$0.key] == $0.value }) &&
+                    oldRetractions.isSubset(of: newRetractions) &&
+                    (old.pauses ?? []).allSatisfy({ pause in (run.pauses ?? []).contains(pause) }) &&
+                    (old.isActive || reopens) {
                     parties[i] = run
                 }
             } else { parties.append(run) }
@@ -279,9 +351,10 @@ struct GroupPartySummary: Equatable {
 extension GroupParty {
     var summary: GroupPartySummary { summary(style: .attributed) }
     func summary(style: WrapUpStyle) -> GroupPartySummary {
+        let effective = effectiveCompletions
         var buckets: [String: (member: GroupMember, entries: [GroupPartySummary.Entry])] = [:]
         for item in items {
-            guard let check = completions[item.taskID] else { continue }
+            guard let check = effective[item.taskID] else { continue }
             var bucket = buckets[check.member.id] ?? (member: check.member, entries: [])
             bucket.entries.append(GroupPartySummary.Entry(taskID: item.taskID, title: item.title, completedAt: check.completedAt))
             buckets[check.member.id] = bucket
@@ -295,9 +368,9 @@ extension GroupParty {
                 let second = $1.entries.first?.completedAt ?? .distantFuture
                 return first != second ? first < second : $0.member.name.localizedStandardCompare($1.member.name) == .orderedAscending
             }
-        let orderedTitles = items.compactMap { item in completions[item.taskID].map { (title: item.title, at: $0.completedAt) } }
+        let orderedTitles = items.compactMap { item in effective[item.taskID].map { (title: item.title, at: $0.completedAt) } }
             .sorted { $0.at < $1.at }.map(\.title)
-        var result = GroupPartySummary(name: name, totalTasks: items.count, completedTasks: completions.count,
+        var result = GroupPartySummary(name: name, totalTasks: items.count, completedTasks: effective.count,
                                  isComplete: isComplete,
                                  elapsed: endedAt.map { $0.timeIntervalSince(startedAt) },
                                  tallies: tallies)

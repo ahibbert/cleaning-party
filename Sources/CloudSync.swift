@@ -940,12 +940,16 @@ extension CloudSync {
     /// A check, its untimed history and its envelope commit together. A stale
     /// client must replay the action against fresh state, not replace the run.
     func performGroup(_ action: GroupAction, name: String, store: PartyStore) async throws -> GroupParty {
+        try await performGroup(action, name: name, store: store, scope: .full)
+    }
+
+    func performGroup(_ action: GroupAction, name: String, store: PartyStore, scope: TaskScope) async throws -> GroupParty {
         guard !needsMutationFence, !preparingLifecycle, !store.widgetMutationsBlocked else { throw GroupFailure.unavailable }
         guard let c = context else { return try store.performLocalGroup(action, name: name) }
         guard self.store === store else { throw GroupFailure.unavailable }
         let epoch = connectionEpoch
-        let intended = try store.groupProposal(action, name: name)
-        let isNewRun: Bool = { switch action { case .start, .rerun: return true; case .join, .complete, .end: return false } }()
+        let intended = try store.groupProposal(action, name: name, scope: scope)
+        let isNewRun: Bool = { switch action { case .start, .rerun: return true; case .join, .complete, .uncomplete, .pauseHere, .resumeItem, .end: return false } }()
         // Don't queue a second command behind a changing identity or a reset.
         for _ in 0..<50 where busy { try await Task.sleep(for: .milliseconds(100)) }
         guard !busy else { throw GroupFailure.busy }
@@ -966,7 +970,7 @@ extension CloudSync {
                 try checkConnection(c)
                 guard epoch == connectionEpoch, !store.widgetMutationsBlocked else { throw SyncFailure.fenced }
                 try merge(from: latest, store: store)
-                let run = try store.groupProposal(action, name: name, expectedSlot: intended.id)
+                let run = try store.groupProposal(action, name: name, expectedSlot: intended.id, scope: scope)
                 guard run.id == intended.id else { throw GroupFailure.closed }
                 let key = "group-party-" + run.id.uuidString
                 let existing = latest.first { $0.recordID.recordName == key }
@@ -1008,6 +1012,7 @@ extension CloudSync {
                 }
                 var quick: QuickCompletion?
                 var reward: RewardEvent?
+                var retractionUndo: QuickCompletion?
                 if case let .complete(_, taskID) = action, let completion = run.quickCompletion(for: taskID) {
                     let event = store.groupReward(for: completion)
                     let source = CKRecord(recordType: "CPQuickCompletion", recordID: .init(recordName: event.id, zoneID: c.zoneID))
@@ -1017,6 +1022,18 @@ extension CloudSync {
                     saving += [source, envelope]
                     quick = completion; reward = event
                 }
+                if case let .uncomplete(partyID, taskID) = action,
+                   let original = store.groupState.parties.first(where: { $0.id == partyID })?.quickCompletion(for: taskID),
+                   store.quickCompletions.contains(where: { $0.id == original.id }),
+                   !store.quickCompletions.contains(where: { $0.undoneCompletionID == original.id }) {
+                    // The undo of the derived quick completion rides in the
+                    // same atomic save as the retraction itself.
+                    let undo = QuickCompletion(id: UUID(), taskID: original.taskID, title: original.title, completedAt: Date(), undoneCompletionID: original.id)
+                    let source = CKRecord(recordType: "CPQuickCompletion", recordID: .init(recordName: "quick-" + undo.id.uuidString, zoneID: c.zoneID))
+                    source["payload"] = try payload(undo)
+                    saving.append(source)
+                    retractionUndo = undo
+                }
                 do {
                     try Task.checkCancellation()
                     try checkConnection(c)
@@ -1024,6 +1041,7 @@ extension CloudSync {
                     try checkConnection(c)
                     guard epoch == connectionEpoch, !store.widgetMutationsBlocked else { throw SyncFailure.fenced }
                     guard store.commitGroup(run, quick: quick, reward: reward) else { throw SyncFailure.localSave }
+                    if let retractionUndo { store.appendGroupRetractionUndo(retractionUndo) }
                     return run
                 } catch {
                     if attempt == 0 && isGroupConflict(error) { continue }
