@@ -1,0 +1,328 @@
+[
+  {
+    "id": "dining-table",
+    "name": "Clear dining table",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 5,
+    "biteEstimateMinutes": 2,
+    "smallTitle": "Make space for one place setting.",
+    "smallSteps": [
+      "Make space for one place setting.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Take obvious rubbish to the bin or recycling.",
+      "Carry dishes to the kitchen.",
+      "Return things with known homes.",
+      "Put things without a home in the decision basket.",
+      "Leave the agreed usable space on the table."
+    ],
+    "firstAction": "Take obvious rubbish to the bin or recycling.",
+    "stoppingPoint": "Leave the agreed usable space on the table.",
+    "biteFirstAction": "Make space for one place setting.",
+    "biteStoppingPoint": "Make space for one place setting.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "couch-tables",
+    "name": "Clear side tables for couch",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 5,
+    "biteEstimateMinutes": 2,
+    "smallTitle": "Clear one side table.",
+    "smallSteps": [
+      "Clear one side table.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Collect cups, plates and rubbish.",
+      "Return items to their usual homes.",
+      "Put undecided items in the basket.",
+      "Leave a usable spot for a drink."
+    ],
+    "firstAction": "Collect cups, plates and rubbish.",
+    "stoppingPoint": "Leave a usable spot for a drink.",
+    "biteFirstAction": "Clear one side table.",
+    "biteStoppingPoint": "Clear one side table.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "kitchen",
+    "name": "Clear kitchen",
+    "priority": "high",
+    "frequencyDays": null,
+    "estimateMinutes": 20,
+    "biteEstimateMinutes": 3,
+    "smallTitle": "Bring in three dishes.",
+    "smallSteps": [
+      "Bring in three dishes.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Collect plates and cups from around the house.",
+      "Check the dishwasher: unload clean dishes if needed.",
+      "Load suitable dirty dishes and start a load when ready.",
+      "Keep the remaining kitchen steps available for another moment."
+    ],
+    "firstAction": "Collect plates and cups from around the house.",
+    "stoppingPoint": "Keep the remaining kitchen steps available for another moment.",
+    "biteFirstAction": "Bring in three dishes.",
+    "biteStoppingPoint": "Bring in three dishes.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "fridge",
+    "name": "Reset fridge",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 15,
+    "biteEstimateMinutes": 5,
+    "smallTitle": "Review one shelf.",
+    "smallSteps": [
+      "Review one shelf.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Choose one shelf or drawer to look through.",
+      "Group what is there and note what needs using.",
+      "Wipe an empty section using the fridge manufacturer's care instructions.",
+      "Note anything you need on the grocery list."
+    ],
+    "firstAction": "Choose one shelf or drawer to look through.",
+    "stoppingPoint": "Note anything you need on the grocery list.",
+    "biteFirstAction": "Review one shelf.",
+    "biteStoppingPoint": "Review one shelf.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "groceries",
+    "name": "Order groceries",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 15,
+    "biteEstimateMinutes": 3,
+    "smallTitle": "Add three essentials to the list.",
+    "smallSteps": [
+      "Add three essentials to the list.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Check the fridge and cupboard notes.",
+      "Choose the household essentials needed next.",
+      "Review the list together if useful.",
+      "Place the order in your usual grocery service when ready."
+    ],
+    "firstAction": "Check the fridge and cupboard notes.",
+    "stoppingPoint": "Place the order in your usual grocery service when ready.",
+    "biteFirstAction": "Add three essentials to the list.",
+    "biteStoppingPoint": "Add three essentials to the list.",
+    "effort": "decisionMaking",
+    "tags": []
+  },
+  {
+    "id": "kitchen-surfaces",
+    "name": "Clean kitchen surfaces",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 10,
+    "biteEstimateMinutes": 3,
+    "smallTitle": "Clear and wipe one section.",
+    "smallSteps": [
+      "Clear and wipe one section.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Choose a useful section of counter.",
+      "Move dishes and loose items out of that section.",
+      "Clean it using a surface-appropriate product and its instructions.",
+      "Put back the items that belong there."
+    ],
+    "firstAction": "Choose a useful section of counter.",
+    "stoppingPoint": "Put back the items that belong there.",
+    "biteFirstAction": "Clear and wipe one section.",
+    "biteStoppingPoint": "Clear and wipe one section.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "play-area",
+    "name": "Reset the play area",
+    "priority": "unset",
+    "frequencyDays": 3,
+    "estimateMinutes": 10,
+    "biteEstimateMinutes": 5,
+    "smallTitle": "Reset one small play space.",
+    "smallSteps": [
+      "Reset one small play space.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Pick up obvious rubbish and dishes.",
+      "Return toys with known homes.",
+      "Put toys needing a home in the basket.",
+      "Leave a clear space for play."
+    ],
+    "firstAction": "Pick up obvious rubbish and dishes.",
+    "stoppingPoint": "Leave a clear space for play.",
+    "biteFirstAction": "Reset one small play space.",
+    "biteStoppingPoint": "Reset one small play space.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "floor-trash",
+    "name": "Clear random trash from the floor",
+    "priority": "high",
+    "frequencyDays": 7,
+    "estimateMinutes": 5,
+    "biteEstimateMinutes": 2,
+    "smallTitle": "Collect five pieces of rubbish.",
+    "smallSteps": [
+      "Collect five pieces of rubbish.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Take a bin or rubbish bag to the area.",
+      "Collect obvious rubbish.",
+      "Separate recycling where appropriate.",
+      "Empty the collected rubbish into the household bins."
+    ],
+    "firstAction": "Take a bin or rubbish bag to the area.",
+    "stoppingPoint": "Empty the collected rubbish into the household bins.",
+    "biteFirstAction": "Collect five pieces of rubbish.",
+    "biteStoppingPoint": "Collect five pieces of rubbish.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "floor-items",
+    "name": "Clear random items from the floor",
+    "priority": "unset",
+    "frequencyDays": 7,
+    "estimateMinutes": 10,
+    "biteEstimateMinutes": 5,
+    "smallTitle": "Clear one short walking route.",
+    "smallSteps": [
+      "Clear one short walking route.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Choose one walking route or small area.",
+      "Return things with known, accessible homes.",
+      "Put items without homes in the decision basket.",
+      "Leave the rest for another pass."
+    ],
+    "firstAction": "Choose one walking route or small area.",
+    "stoppingPoint": "Leave the rest for another pass.",
+    "biteFirstAction": "Clear one short walking route.",
+    "biteStoppingPoint": "Clear one short walking route.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "living-floor",
+    "name": "Clean floor in living room",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 25,
+    "biteEstimateMinutes": 5,
+    "smallTitle": "Clean one small section.",
+    "smallSteps": [
+      "Clean one small section.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Clear a manageable section of floor.",
+      "Choose the cleaning method suited to the floor.",
+      "Clean that section using the floor-care instructions.",
+      "Stop at that section or choose another."
+    ],
+    "firstAction": "Clear a manageable section of floor.",
+    "stoppingPoint": "Stop at that section or choose another.",
+    "biteFirstAction": "Clean one small section.",
+    "biteStoppingPoint": "Clean one small section.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "upstairs-floor",
+    "name": "Clean floor upstairs",
+    "priority": "unset",
+    "frequencyDays": 7,
+    "estimateMinutes": 15,
+    "biteEstimateMinutes": 5,
+    "smallTitle": "Clean one upstairs area.",
+    "smallSteps": [
+      "Clean one upstairs area.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Choose a manageable upstairs area.",
+      "Clear loose rubbish and items from it.",
+      "Clean using the method appropriate for the floor.",
+      "Leave any remaining areas available for later."
+    ],
+    "firstAction": "Choose a manageable upstairs area.",
+    "stoppingPoint": "Leave any remaining areas available for later.",
+    "biteFirstAction": "Clean one upstairs area.",
+    "biteStoppingPoint": "Clean one upstairs area.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "balcony",
+    "name": "Clean upstairs balcony",
+    "priority": "high",
+    "frequencyDays": 7,
+    "estimateMinutes": 25,
+    "biteEstimateMinutes": 5,
+    "smallTitle": "Collect rubbish and sweep one section.",
+    "smallSteps": [
+      "Collect rubbish and sweep one section.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Collect rubbish from the balcony.",
+      "Return loose items to their homes or a temporary basket.",
+      "Sweep the accessible floor area.",
+      "Clean remaining floor dirt using the surface-care instructions."
+    ],
+    "firstAction": "Collect rubbish from the balcony.",
+    "stoppingPoint": "Clean remaining floor dirt using the surface-care instructions.",
+    "biteFirstAction": "Collect rubbish and sweep one section.",
+    "biteStoppingPoint": "Collect rubbish and sweep one section.",
+    "effort": "lightPhysical",
+    "tags": []
+  },
+  {
+    "id": "laundry",
+    "name": "Do laundry — put in / take out",
+    "priority": "unset",
+    "frequencyDays": null,
+    "estimateMinutes": 10,
+    "biteEstimateMinutes": 3,
+    "smallTitle": "Move one load one stage.",
+    "smallSteps": [
+      "Move one load one stage.",
+      "That is this party-sized job. Leave other steps for another party."
+    ],
+    "steps": [
+      "Check the current stage of the load.",
+      "Put a suitable load into the washer and start it when ready.",
+      "When it has finished, take it out and move it to the appropriate drying stage.",
+      "Leave a clear handoff for the next stage."
+    ],
+    "firstAction": "Check the current stage of the load.",
+    "stoppingPoint": "Leave a clear handoff for the next stage.",
+    "biteFirstAction": "Move one load one stage.",
+    "biteStoppingPoint": "Move one load one stage.",
+    "effort": "lightPhysical",
+    "tags": []
+  }
+]

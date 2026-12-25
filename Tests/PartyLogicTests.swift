@@ -1,0 +1,201 @@
+import XCTest
+@testable import CleaningParty
+
+final class PartyLogicTests: XCTestCase {
+    private let date = Date(timeIntervalSince1970: 1_000_000)
+    private var task: HouseholdTask { HouseholdTask(id: "test", name: "Kitchen", estimateMinutes: 20, biteEstimateMinutes: 3, smallTitle: "Bring in three dishes") }
+    private func session(_ work: [TaskTiming]) -> PartySession { PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: work.reduce(0) { $0 + $1.durationSeconds }, work: work, endedAt: date) }
+    private func timing(scope: TaskScope, completed: Bool, duration: TimeInterval) -> TaskTiming { TaskTiming(taskID: "test", scope: scope, title: "Kitchen", completed: completed, durationSeconds: duration, finishedAt: date) }
+    func testTimestampPauseAndOvertime() {
+        let plan = PartyPlan(size: .small, minutes: 5, items: [])
+        var active = ActiveParty(plan: plan, startedAt: date, resumedAt: date)
+        XCTAssertEqual(active.elapsed(at: date.addingTimeInterval(420)), 420)
+        active.accumulatedSeconds = 420; active.paused = true
+        XCTAssertEqual(active.elapsed(at: date.addingTimeInterval(900)), 420)
+        active.paused = false; active.resumedAt = date.addingTimeInterval(900)
+        XCTAssertEqual(active.elapsed(at: date.addingTimeInterval(930)), 450)
+        let encoded = try! JSONEncoder().encode(active)
+        let restored = try! JSONDecoder().decode(ActiveParty.self, from: encoded)
+        XCTAssertEqual(restored.elapsed(at: date.addingTimeInterval(960)), 480)
+    }
+    func testMatchingScopesAndUnfinishedWorkStaySeparate() {
+        let history = [session([timing(scope: .full, completed: true, duration: 600), timing(scope: .bite, completed: true, duration: 60), timing(scope: .full, completed: false, duration: 100)])]
+        let full = PartyLogic.statistics(taskID: "test", scope: .full, sessions: history)
+        XCTAssertEqual(full.count, 1); XCTAssertEqual(full.averageSeconds, 600); XCTAssertEqual(full.contributionSeconds, 100)
+        XCTAssertEqual(PartyLogic.statistics(taskID: "test", scope: .bite, sessions: history).averageSeconds, 60)
+    }
+    func testThreeCompletionsInformEachScopeAndUserEstimateWins() {
+        let history = (0..<3).map { _ in session([timing(scope: .full, completed: true, duration: 360), timing(scope: .bite, completed: true, duration: 120)]) }
+        XCTAssertEqual(PartyLogic.estimate(task, sessions: history), 6)
+        XCTAssertEqual(PartyLogic.estimate(task, scope: .bite, sessions: history), 2)
+        var edited = task; edited.editedEstimate = true; edited.editedBiteEstimate = true
+        XCTAssertEqual(PartyLogic.estimate(edited, sessions: history), 20)
+        XCTAssertEqual(PartyLogic.estimate(edited, scope: .bite, sessions: history), 3)
+    }
+    func testSmallPartyUsesConcretePieceAndMixFitsBudget() {
+        let small = PartyLogic.plan(tasks: [task], sessions: [], size: .small, minutes: 5, mix: false)
+        XCTAssertEqual(small.items.first?.scope, .bite)
+        XCTAssertEqual(small.items.first?.title, "Bring in three dishes")
+        var other = task; other.id = "other"
+        let mix = PartyLogic.plan(tasks: [task, other], sessions: [], size: .big, minutes: 20, mix: true)
+        XCTAssertEqual(mix.items.count, 2)
+        XCTAssertLessThanOrEqual(mix.items.reduce(0) { $0 + $1.estimateMinutes }, 20)
+    }
+    func testDeletedTaskDoesNotEnterPlan() {
+        var deleted = task; deleted.isDeleted = true
+        XCTAssertTrue(PartyLogic.plan(tasks: [deleted], sessions: [], size: .small, minutes: 5, mix: false).items.isEmpty)
+    }
+    func testRecurringStatesAndWholeJobBoundary() {
+        var task = self.task; task.frequencyDays = 5
+        let done = session([timing(scope: .full, completed: true, duration: 100)])
+        XCTAssertEqual(PartyLogic.schedule(task, sessions: [], now: date).state, .ready)
+        let fresh = PartyLogic.schedule(task, sessions: [done], now: date)
+        XCTAssertEqual(fresh.state, .fresh); XCTAssertEqual(fresh.nextSuggestedAt, date.addingTimeInterval(5 * 86400))
+        XCTAssertEqual(PartyLogic.schedule(task, sessions: [done], now: date.addingTimeInterval(4 * 86400)).state, .upcoming)
+        XCTAssertEqual(PartyLogic.schedule(task, sessions: [done], now: date.addingTimeInterval(5 * 86400)).state, .ready)
+        let piece = session([timing(scope: .bite, completed: true, duration: 60), timing(scope: .full, completed: false, duration: 60)])
+        XCTAssertNil(PartyLogic.schedule(task, sessions: [piece], now: date).lastCompletedAt)
+    }
+    func testNoRepeatDoesNotInventDeadlineAndFreshHighDoesNotHideReadyLow() {
+        let done = session([timing(scope: .full, completed: true, duration: 100)])
+        XCTAssertEqual(PartyLogic.schedule(task, sessions: [], now: date).state, .whenever)
+        XCTAssertNil(PartyLogic.schedule(task, sessions: [done], now: date.addingTimeInterval(100 * 86400)).nextSuggestedAt)
+        var high = task; high.priority = .high; high.frequencyDays = 7
+        var low = task; low.id = "low"; low.priority = .low; low.frequencyDays = 7
+        XCTAssertEqual(PartyLogic.ranked([high, low], sessions: [done], now: date).first?.id, "low")
+    }
+    func testEveryCandidateFitsAndOversizedPreferredCannotHideAnotherTask() {
+        var oversized = task; oversized.biteEstimateMinutes = 8
+        var fitting = task; fitting.id = "fit"; fitting.estimateMinutes = 4
+        let candidates = PartyLogic.candidates(tasks: [oversized, fitting], sessions: [], size: .small, minutes: 5, now: date)
+        XCTAssertEqual(candidates.map(\.taskID), ["fit"])
+        XCTAssertEqual(PartyLogic.plan(tasks: [oversized, fitting], sessions: [], size: .small, minutes: 5, mix: false, preferredID: "test", now: date).items.first?.taskID, "fit")
+    }
+    func testContinueUnfinishedStopsAfterLaterCompletionAndRetirement() {
+        let unfinished = session([timing(scope: .full, completed: false, duration: 120)])
+        let continuation = PartyLogic.continuation(tasks: [task], sessions: [unfinished], size: .small, minutes: 5)
+        XCTAssertEqual(continuation?.scope, .bite); XCTAssertEqual(continuation?.estimateMinutes, 3)
+        let done = session([timing(scope: .full, completed: true, duration: 180)])
+        XCTAssertNil(PartyLogic.continuation(tasks: [task], sessions: [unfinished, done], size: .small, minutes: 5))
+        var deleted = task; deleted.isDeleted = true
+        XCTAssertNil(PartyLogic.continuation(tasks: [deleted], sessions: [unfinished], size: .small, minutes: 5))
+    }
+    func testEarlyCompletionStartsNewIntervalAndDuplicateDoesNotExtendIt() {
+        var task = self.task; task.frequencyDays = 7
+        let first = session([timing(scope: .full, completed: true, duration: 60)])
+        var secondWork = timing(scope: .full, completed: true, duration: 80); secondWork.finishedAt = date.addingTimeInterval(86400)
+        let second = session([secondWork])
+        let next = PartyLogic.schedule(task, sessions: [first, second, second], now: date.addingTimeInterval(86400)).nextSuggestedAt
+        XCTAssertEqual(next, date.addingTimeInterval(8 * 86400))
+    }
+}
+
+@MainActor
+final class PartyStoreTests: XCTestCase {
+    private func temporaryURL() -> URL { FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + "/household.json") }
+    func testUndoIsDurableSharedAndDoesNotLoseRewardsOrRestoreFromStaleMerge() throws {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let date = Date(timeIntervalSince1970: 1000)
+        let task = HouseholdTask(id: "undo", name: "Table", frequencyDays: 7)
+        let timing = TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: 180, finishedAt: date)
+        let original = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 180, work: [timing], endedAt: date)
+        let store = PartyStore(fileURL: url, now: { date })
+        store.merge(tasks: [task], sessions: [original], settings: nil)
+        let points = store.points
+        store.undoCompletion(timingID: timing.id); store.undoCompletion(timingID: timing.id)
+        XCTAssertEqual(store.sessions.count, 2); XCTAssertEqual(store.points, points)
+        XCTAssertEqual(store.statistics(task, scope: .full).count, 0)
+        XCTAssertEqual(store.statistics(task, scope: .full).contributionSeconds, 180)
+        XCTAssertNil(store.schedule(task).lastCompletedAt)
+        XCTAssertEqual(store.historySessions.count, 1); XCTAssertFalse(store.historySessions[0].work[0].completed)
+        let restored = PartyStore(fileURL: url, now: { date })
+        restored.merge(tasks: [task], sessions: [original], settings: nil)
+        XCTAssertEqual(restored.statistics(task, scope: .full).count, 0)
+        let otherURL = temporaryURL(); defer { try? FileManager.default.removeItem(at: otherURL.deletingLastPathComponent()) }
+        let other = PartyStore(fileURL: otherURL, now: { date })
+        other.merge(tasks: [task], sessions: Array(store.sessions.reversed()), settings: nil)
+        XCTAssertEqual(other.statistics(task, scope: .full).count, 0); XCTAssertEqual(other.points, points)
+        let encoded = try JSONEncoder().encode(original)
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        legacy.removeValue(forKey: "correctedTimingID")
+        XCTAssertNil(try JSONDecoder().decode(PartySession.self, from: JSONSerialization.data(withJSONObject: legacy)).correctedTimingID)
+    }
+    func testUndoWriteFailureKeepsOriginalCompletion() throws {
+        let url = temporaryURL(), parent = url.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let store = PartyStore(fileURL: url)
+        let task = HouseholdTask(id: "undo-failure", name: "Table")
+        let timing = TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: 60, finishedAt: Date())
+        let session = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60, work: [timing], endedAt: Date())
+        store.merge(tasks: [task], sessions: [session], settings: nil)
+        try FileManager.default.removeItem(at: parent); try Data("blocked".utf8).write(to: parent)
+        store.undoCompletion(timingID: timing.id)
+        XCTAssertNotNil(store.notice); XCTAssertEqual(store.sessions.count, 1)
+        XCTAssertEqual(store.statistics(task, scope: .full).count, 1)
+    }
+    func testSharedTaskAverageUsesBothUniqueSessionsImmediately() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let store = PartyStore(fileURL: url)
+        let task = HouseholdTask(id: "shared", name: "Dining table")
+        func session(_ seconds: Double) -> PartySession {
+            PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: seconds, work: [TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: seconds, finishedAt: Date())], endedAt: Date())
+        }
+        let firstDevice = session(60), secondDevice = session(180)
+        store.merge(tasks: [task], sessions: [firstDevice], settings: nil)
+        XCTAssertEqual(store.statistics(task, scope: .full).averageSeconds, 60)
+        store.merge(tasks: [], sessions: [secondDevice], settings: nil)
+        store.merge(tasks: [], sessions: [firstDevice, secondDevice], settings: nil)
+        let restored = PartyStore(fileURL: url)
+        XCTAssertEqual(restored.statistics(task, scope: .full).count, 2)
+        XCTAssertEqual(restored.statistics(task, scope: .full).averageSeconds, 120)
+    }
+    func testMergeDeduplicatesRewardsAndKeepsNewerTombstone() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let store = PartyStore(fileURL: url)
+        let earlier = HouseholdTask(id: "test", name: "Old", updatedAt: Date(timeIntervalSince1970: 1))
+        var tombstone = earlier; tombstone.updatedAt = Date(timeIntervalSince1970: 2); tombstone.isDeleted = true
+        let session = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60, work: [], endedAt: Date())
+        var callbackCount = 0; store.onLocalChange = { callbackCount += 1 }
+        store.merge(tasks: [tombstone, earlier], sessions: [session, session], settings: nil)
+        store.merge(tasks: [earlier], sessions: [session], settings: nil)
+        XCTAssertTrue(store.tasks.first { $0.id == "test" }!.isDeleted)
+        XCTAssertEqual(store.sessions.count, 1); XCTAssertEqual(store.points, session.pointsEarned); XCTAssertEqual(callbackCount, 0)
+    }
+    func testPausedPartySurvivesRelaunchAndCompletionUsesActiveTime() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        var date = Date(timeIntervalSince1970: 1000)
+        let store = PartyStore(fileURL: url, now: { date })
+        store.upsert(HouseholdTask(id: "test", name: "Task", estimateMinutes: 5))
+        store.start(store.plan(size: .small, minutes: 5, mix: false, preferredID: "test"))
+        date = date.addingTimeInterval(40); store.togglePause()
+        date = date.addingTimeInterval(300)
+        let restored = PartyStore(fileURL: url, now: { date })
+        XCTAssertEqual(restored.active?.elapsed(at: date), 40)
+        restored.togglePause(); date = date.addingTimeInterval(20); restored.completeCurrent()
+        XCTAssertNil(restored.active); XCTAssertEqual(restored.sessions.first?.elapsedSeconds, 60)
+        XCTAssertEqual(restored.sessions.first?.work.first?.durationSeconds, 60)
+    }
+    func testWriteFailureRollsBackCompletionAndReward() throws {
+        let url = temporaryURL(); let parent = url.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: parent) }
+        var date = Date(timeIntervalSince1970: 1000)
+        let store = PartyStore(fileURL: url, now: { date })
+        store.upsert(HouseholdTask(id: "test", name: "Task", estimateMinutes: 5))
+        store.start(store.plan(size: .small, minutes: 5, mix: false, preferredID: "test"))
+        // A file in place of the directory makes the write fail on simulator and device without permissions assumptions.
+        try FileManager.default.removeItem(at: parent)
+        try Data("blocked".utf8).write(to: parent)
+        date = date.addingTimeInterval(60); store.completeCurrent()
+        XCTAssertNotNil(store.notice); XCTAssertNotNil(store.active); XCTAssertTrue(store.sessions.isEmpty); XCTAssertEqual(store.points, 0); XCTAssertNil(store.lastSummary)
+    }
+    func testJoiningReplacesHistoryWithoutImportingLocalSessionsOrPreferences() {
+        let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let store = PartyStore(fileURL: url)
+        var prefs = store.settings; prefs.audio = "Quiet"; store.updateSettings(prefs)
+        store.upsert(HouseholdTask(id: "local", name: "Local"))
+        store.start(store.plan(size: .small, minutes: 5, mix: false, preferredID: "local")); store.finish()
+        XCTAssertFalse(store.sessions.isEmpty)
+        store.replaceHousehold(tasks: [], sessions: [], settings: PartySettings())
+        XCTAssertTrue(store.tasks.isEmpty); XCTAssertTrue(store.sessions.isEmpty); XCTAssertNil(store.active); XCTAssertEqual(store.settings.audio, "Quiet")
+    }
+}

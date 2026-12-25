@@ -1,0 +1,1403 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		001549F5D5FB0FB483B49D44 /* sticker-kitchen-disco-08.png in Resources */ = {isa = PBXBuildFile; fileRef = F1304B2F1E7B9C9E90FE24D3 /* sticker-kitchen-disco-08.png */; };
+		01F2904FC34447249CB69EEB /* CleaningPartyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C1E04BE7F3E762A480F47760 /* CleaningPartyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		03C18F7200B032C7CFC8BB57 /* sticker-pet-parade-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 9EBFC9DCFD16D5064F3A297C /* sticker-pet-parade-01.png */; };
+		0502D6C49B5FDFCEF7B59B79 /* sticker-bathroom-bop-03.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C7944BEBFF58848F6A25652 /* sticker-bathroom-bop-03.png */; };
+		06B6A241D4174706A4821093 /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96AC1BFDE3D73B7A87F4D7C9 /* WidgetTests.swift */; };
+		070D12E66EAE635C30B83FD7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AB1C1A51683333A06E8D3674 /* PrivacyInfo.xcprivacy */; };
+		0754EF0D900FCD112B0362B7 /* WatchPartyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47108CFD245144D5CD9DC05E /* WatchPartyViews.swift */; };
+		0B745296B7CAFE6FBDC6FBFD /* PartyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588933E8FE24413220BBF7BE /* PartyViews.swift */; };
+		0BB704F224FB1D01C67E004F /* sticker-tavern-closing-time-02.png in Resources */ = {isa = PBXBuildFile; fileRef = B4C2B9BA56D7A65E35BF022C /* sticker-tavern-closing-time-02.png */; };
+		0E86A4B3B4DE5BFF1FE272B7 /* sticker-garden-party-03.png in Resources */ = {isa = PBXBuildFile; fileRef = 74D9E65094ED588870E9C37C /* sticker-garden-party-03.png */; };
+		1607FC8A4DB469C195D4E4C6 /* sticker-bathroom-bop-02.png in Resources */ = {isa = PBXBuildFile; fileRef = 1BC753E9D70DCD7DB2E995FA /* sticker-bathroom-bop-02.png */; };
+		16A743B3744DCED2FDABF599 /* sticker-toybox-afterparty-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 072BC83F70EC49B5960D7321 /* sticker-toybox-afterparty-01.png */; };
+		1764BC9F157E1442E11FA34B /* sticker-cosmic-house-party-07.png in Resources */ = {isa = PBXBuildFile; fileRef = 58EEB156D02A397700BB3FBD /* sticker-cosmic-house-party-07.png */; };
+		18585F117B4384325920CD45 /* sticker-toybox-afterparty-08.png in Resources */ = {isa = PBXBuildFile; fileRef = 740D183A91EBE34B9246262F /* sticker-toybox-afterparty-08.png */; };
+		1AD0CCC922F743EB79399CD9 /* WatchCompanionContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0330F5AF4AB8D9A3DE3CD370 /* WatchCompanionContract.swift */; };
+		1BDD52FC18648D7216777577 /* sticker-showcase-2000.png in Resources */ = {isa = PBXBuildFile; fileRef = 9C8BC53604ED452093CA5907 /* sticker-showcase-2000.png */; };
+		1CE3344933DF9B5BF574204F /* HouseholdControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14E3F590FC15FE2F0D5264C8 /* HouseholdControlsView.swift */; };
+		1D3ECFC4C2DE8BBC85FE8F0A /* sticker-garden-party-05.png in Resources */ = {isa = PBXBuildFile; fileRef = 377A01ABBA55291A5B02571D /* sticker-garden-party-05.png */; };
+		1F05572E1448662995A276E2 /* sticker-tavern-closing-time-08.png in Resources */ = {isa = PBXBuildFile; fileRef = 43DEE4B15FD04B3D811B0DF8 /* sticker-tavern-closing-time-08.png */; };
+		1F26ADBEE798CF7D4AB74DE4 /* sticker-bathroom-bop-07.png in Resources */ = {isa = PBXBuildFile; fileRef = B4F4C5570471B95E5DA8A30E /* sticker-bathroom-bop-07.png */; };
+		1F98C0DA7E865678FFA57353 /* CollectionsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 763C29BFAFAE161EC84886E8 /* CollectionsModels.swift */; };
+		1FD9E4B5E726F59917B3B4E1 /* sticker-tavern-closing-time-05.png in Resources */ = {isa = PBXBuildFile; fileRef = 47A25853DE88D3DAF0A4C807 /* sticker-tavern-closing-time-05.png */; };
+		211E374AEDB19DCFCC004EE7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EEC481D9B5A5F55E6189660 /* AppDelegate.swift */; };
+		26BBF8C00C8039058F92AEE0 /* sticker-laundry-rave-06.png in Resources */ = {isa = PBXBuildFile; fileRef = 48773541568BFB1C78B369C7 /* sticker-laundry-rave-06.png */; };
+		28D2EF8E123DD4E8D06FBDC4 /* sticker-laundry-rave-04.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B2F407A79E9CD91766946CC /* sticker-laundry-rave-04.png */; };
+		29B4368CA5B645BFB82BAA16 /* CleaningPartyWatch.app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 4A904D15F9FCE144D03245EF /* CleaningPartyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2B12F187DCC9781DC8EF4754 /* sticker-pet-parade-03.png in Resources */ = {isa = PBXBuildFile; fileRef = 86598CE16FE9693B8E0ED681 /* sticker-pet-parade-03.png */; };
+		30248E402D35AA0FDDF03AEC /* sticker-cosmic-house-party-02.png in Resources */ = {isa = PBXBuildFile; fileRef = 0ED1A58234A5FD2A018A30BA /* sticker-cosmic-house-party-02.png */; };
+		3130C860EF1D1CA142EA7330 /* PartyLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CF8F764EB1816B6F081E650 /* PartyLogicTests.swift */; };
+		341F557ED381F0D3D225DD2E /* WatchCompanionContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0330F5AF4AB8D9A3DE3CD370 /* WatchCompanionContract.swift */; };
+		34272A729F941CE08D60B0CA /* sticker-pet-parade-02.png in Resources */ = {isa = PBXBuildFile; fileRef = E01353123A30C0E238F6D3EC /* sticker-pet-parade-02.png */; };
+		38AA0CBE641AC77CF82870F2 /* SeedTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EAE8E5A394971F7075E68B2 /* SeedTasks.swift */; };
+		39AF858A3F103F4B0993420B /* sticker-laundry-rave-08.png in Resources */ = {isa = PBXBuildFile; fileRef = 7A555DA51B0C38D892D447DF /* sticker-laundry-rave-08.png */; };
+		3AEFDCA8D5D4495872F48C11 /* CleaningPartyWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E5523DCCCCB5EEC4299CFCA7 /* CleaningPartyWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3B14760182E932BA430AF9B3 /* sticker-garden-party-06.png in Resources */ = {isa = PBXBuildFile; fileRef = EAFE6A2DB8F838295634A5AA /* sticker-garden-party-06.png */; };
+		3BE34BE8EF6D3BB576A7FA57 /* CloudLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A8C824D769B95DF85EA60F /* CloudLifecycleTests.swift */; };
+		3BF5895DED3781DFA0B961C9 /* sticker-pet-parade-08.png in Resources */ = {isa = PBXBuildFile; fileRef = 08577983826E88F47F55D2F7 /* sticker-pet-parade-08.png */; };
+		3DEF695D6F25DCD99A7992AC /* sticker-laundry-rave-03.png in Resources */ = {isa = PBXBuildFile; fileRef = BD920D614A848FBF6890719F /* sticker-laundry-rave-03.png */; };
+		414E3CCF7C0E659B79823B39 /* sticker-toybox-afterparty-03.png in Resources */ = {isa = PBXBuildFile; fileRef = 02CFE4E34DC1EF81FACBF5BD /* sticker-toybox-afterparty-03.png */; };
+		45892F94E3E82D3B4E1590AB /* WatchCompanionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42359ECC31EAEFB0A65585A /* WatchCompanionBridge.swift */; };
+		4777D2222DC80B77E965E138 /* sticker-showcase-250.png in Resources */ = {isa = PBXBuildFile; fileRef = 24BBDBC9F89B9A83BDDBA226 /* sticker-showcase-250.png */; };
+		49460BC7047EE6A9043F7EC4 /* SeededWeeklyRefreshUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D920F17C0B653C8A78B9F51 /* SeededWeeklyRefreshUITests.swift */; };
+		4A70621CBB5C907201DA4BDF /* sticker-garden-party-04.png in Resources */ = {isa = PBXBuildFile; fileRef = 55BD12C862A5E5859419758D /* sticker-garden-party-04.png */; };
+		4F241303CE7D31E8263D6DDB /* GroupTransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 648430D77247CAA7ADD873B4 /* GroupTransportTests.swift */; };
+		50F527548BACD4379B832A2E /* sticker-kitchen-disco-07.png in Resources */ = {isa = PBXBuildFile; fileRef = 1D83008246429B886C5DAE2F /* sticker-kitchen-disco-07.png */; };
+		51224A39241B5570898390A1 /* TaskGroupsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA784CF84E1862FD320D050 /* TaskGroupsTests.swift */; };
+		51D46B38E96B48CFAB7A362F /* sticker-showcase-500.png in Resources */ = {isa = PBXBuildFile; fileRef = 9A83A66DDA59EEEFE5755F75 /* sticker-showcase-500.png */; };
+		51E668F54E2714FDC59F2F23 /* TaskGroupViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9740C3D9F48FB0B7F0975BD /* TaskGroupViews.swift */; };
+		51F4211318B0838EA092154E /* sticker-laundry-rave-07.png in Resources */ = {isa = PBXBuildFile; fileRef = A8B22138B575C9EC52E685D3 /* sticker-laundry-rave-07.png */; };
+		5391F799422924F007DEE945 /* sticker-laundry-rave-02.png in Resources */ = {isa = PBXBuildFile; fileRef = 2A15A922112465C588EDD0E0 /* sticker-laundry-rave-02.png */; };
+		53C9E2F69EBCA4462FCB5DDB /* sticker-kitchen-disco-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 98F9E3E210A9BC90009707DD /* sticker-kitchen-disco-01.png */; };
+		58664821F41B76F36CDBDE7A /* CorruptExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73F50F7F9C1F455642086552 /* CorruptExportTests.swift */; };
+		5C1A8F6ECE067DF82CB64EC1 /* WatchCompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1139D22ED02E02C24B5B6DB0 /* WatchCompanionTests.swift */; };
+		5D2182B68AA037D76519DBCB /* sticker-kitchen-disco-02.png in Resources */ = {isa = PBXBuildFile; fileRef = 8A620080F04E1C0442018CEE /* sticker-kitchen-disco-02.png */; };
+		5DD4011CCADDADD17169F079 /* sticker-cosmic-house-party-03.png in Resources */ = {isa = PBXBuildFile; fileRef = 7282CCE2B2C388E0DE8856E8 /* sticker-cosmic-house-party-03.png */; };
+		5DD7D5092D838CABB84E8AAA /* sticker-bathroom-bop-04.png in Resources */ = {isa = PBXBuildFile; fileRef = 739160F0B9C1EFC378FB5F33 /* sticker-bathroom-bop-04.png */; };
+		67FB4CCE5EB1FC5710B1D064 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E4A0B1FC9D3D5215DC757FA6 /* PrivacyInfo.xcprivacy */; };
+		696FAAAA161E1941A606EDBF /* sticker-cosmic-house-party-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 4D5B1C69D0D21638B32A8741 /* sticker-cosmic-house-party-01.png */; };
+		6A4D15CFEA9A0263E50B0895 /* PartyTaskPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8767E203EF68C5B18A8BF60A /* PartyTaskPicture.swift */; };
+		6DAC5499D2AA490F47891FF1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D870D0B36FD8FE8F9B8DE38F /* PrivacyInfo.xcprivacy */; };
+		6FFE6E667CE17FBA783C2110 /* CollectionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB1D3A2518736391828B128 /* CollectionsTests.swift */; };
+		717AB1A040477AF8EC5CDE8E /* sticker-cosmic-house-party-04.png in Resources */ = {isa = PBXBuildFile; fileRef = 4AF0B1ED57F8AD69134E7607 /* sticker-cosmic-house-party-04.png */; };
+		718D294FA248B92DB09B8E3E /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CDEE3C51E465FBD5A8C7891 /* WidgetBridge.swift */; };
+		786686EC7E693C970D0284DA /* PartyWelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9475B634BD18A23164C78C /* PartyWelcomeView.swift */; };
+		78A4CF8D8DF1A5A8B4A89C0A /* LocalPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB21BD26B655B6CE3341B540 /* LocalPreferences.swift */; };
+		7B8ACF39D21714B5DB66B5D8 /* sticker-pet-parade-05.png in Resources */ = {isa = PBXBuildFile; fileRef = 860DB455E5154DB23101A254 /* sticker-pet-parade-05.png */; };
+		7EF4EA126ED047004B0A6A7F /* sticker-toybox-afterparty-04.png in Resources */ = {isa = PBXBuildFile; fileRef = D55C96FF569C6A8D422F1F98 /* sticker-toybox-afterparty-04.png */; };
+		80E32B0C913F782D7C9932AF /* sticker-pet-parade-06.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DE1094B003C5759993B3357 /* sticker-pet-parade-06.png */; };
+		81A6EE56D6786BE83578203F /* sticker-tavern-closing-time-03.png in Resources */ = {isa = PBXBuildFile; fileRef = 74363BAEB2416EF4CCBB66C1 /* sticker-tavern-closing-time-03.png */; };
+		83D95C847276D2E822F67103 /* PartyTaskPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8767E203EF68C5B18A8BF60A /* PartyTaskPicture.swift */; };
+		840E884DD71A533FCAD6FC95 /* PartyTaskPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8767E203EF68C5B18A8BF60A /* PartyTaskPicture.swift */; };
+		86F685B4752F34BA9F7FD938 /* WatchCompanionContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0330F5AF4AB8D9A3DE3CD370 /* WatchCompanionContract.swift */; };
+		8837016154B7FE428DBD7703 /* PartyTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2078ED4820BF8511DCF8950A /* PartyTheme.swift */; };
+		8872B99A8C5BFAAA64E2713F /* ReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD484474A0CF1B4D946CEFB /* ReminderService.swift */; };
+		8A3F0C4D86624DD8DBFB3541 /* sticker-cosmic-house-party-05.png in Resources */ = {isa = PBXBuildFile; fileRef = 9BA2A1A3A3B01CE6C6E70DA9 /* sticker-cosmic-house-party-05.png */; };
+		8D1EC9A3C1F9C698C4B57C7B /* sticker-toybox-afterparty-07.png in Resources */ = {isa = PBXBuildFile; fileRef = 55F6CC344B37923221C072CC /* sticker-toybox-afterparty-07.png */; };
+		8D7AC1674E6521EFD64049DF /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB472F72BC7A62A0FBBD75A /* Models.swift */; };
+		8EFC6D9ED832D8863D65ED6B /* sticker-kitchen-disco-03.png in Resources */ = {isa = PBXBuildFile; fileRef = CDE60B6F75F8C7940FC07A70 /* sticker-kitchen-disco-03.png */; };
+		8F041859064179A5C8AD20F9 /* sticker-pet-parade-04.png in Resources */ = {isa = PBXBuildFile; fileRef = E81668FD8F0D6D01ABF1B6A4 /* sticker-pet-parade-04.png */; };
+		934695191982DC98E4AD5665 /* CleaningPartyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3068E8F6C052D69BD742EB50 /* CleaningPartyApp.swift */; };
+		942D389D610FB1AD1257BA5C /* sticker-garden-party-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 25FCE53CA2F63972B716AB74 /* sticker-garden-party-01.png */; };
+		96016D71FA3326B9CF0E6C95 /* NextTaskComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE21B3991D9243A11CF6EAB3 /* NextTaskComplication.swift */; };
+		96D82D11AA744EEEF0B1B390 /* sticker-cosmic-house-party-08.png in Resources */ = {isa = PBXBuildFile; fileRef = C93E353984B145F3C4A78127 /* sticker-cosmic-house-party-08.png */; };
+		983E546EAB89634573CC3D16 /* PartySettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09B478EAA995B76D62F411A9 /* PartySettingsTests.swift */; };
+		99C0BB418D67DF8762656C3D /* sticker-showcase-1000.png in Resources */ = {isa = PBXBuildFile; fileRef = 7950A2EA124A923CF3AF4084 /* sticker-showcase-1000.png */; };
+		9C3ABAD642ECA4C34F889975 /* NextTaskWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 299769E2A461BB642D39726C /* NextTaskWidget.swift */; };
+		9C75F8D96C3AC52A5A508006 /* sticker-tavern-closing-time-01.png in Resources */ = {isa = PBXBuildFile; fileRef = BA016F221C980F3CD597862D /* sticker-tavern-closing-time-01.png */; };
+		A12C4DB1FFD7175D8CA0D4D8 /* sticker-kitchen-disco-06.png in Resources */ = {isa = PBXBuildFile; fileRef = C6A5C46FB55F2EC46652C155 /* sticker-kitchen-disco-06.png */; };
+		A148EC632646DB3CBB15CCC7 /* StarterTasks.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D650DA742C7BA3854EA7A48 /* StarterTasks.json */; };
+		A1C2815879DFC5CF2A8C0DED /* SupportModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33E16C3EAA452CF61D66DC57 /* SupportModels.swift */; };
+		A2B5842A0719449CFF7F7E24 /* PartyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5610FBB74072D20A77E8476F /* PartyStore.swift */; };
+		A7DBE31EA57FA5CF2FEE2842 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 48B3BF476FC5A2EECB46E466 /* Assets.xcassets */; };
+		A8BB8FDF8E46653D9FC8C714 /* SupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F197BADEC1A8C1EAEF1BB5FA /* SupportViews.swift */; };
+		ADD3D6E748361280F5ED13F1 /* sticker-bathroom-bop-08.png in Resources */ = {isa = PBXBuildFile; fileRef = 41B07B4CFE13E34B788A864D /* sticker-bathroom-bop-08.png */; };
+		AE959A684273DBADBECB0499 /* sticker-garden-party-07.png in Resources */ = {isa = PBXBuildFile; fileRef = 10EC2C26EB35FBE68ED3CABE /* sticker-garden-party-07.png */; };
+		AEE6F318F71285B86E0725CD /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35AB17A6AE7360C5F72DBC5C /* WidgetSnapshot.swift */; };
+		B08FFDBF22BC3EDA6A581A1A /* GroupCloudRecordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661B4141E4259B89334283C8 /* GroupCloudRecordTests.swift */; };
+		B1B0F584BBCD4524C505A9F2 /* PartyTaskPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8767E203EF68C5B18A8BF60A /* PartyTaskPicture.swift */; };
+		B27828DF7E236879E485DD4F /* WidgetSwapIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8932ADC9CB3BA23A908C9685 /* WidgetSwapIntent.swift */; };
+		B3D8D785C8462290D1D136F5 /* TaskGroups.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB33252D7087EDD7C4073DA3 /* TaskGroups.swift */; };
+		B6D746E1D9BF0FBC0A38BC17 /* sticker-garden-party-02.png in Resources */ = {isa = PBXBuildFile; fileRef = 3DA5BF24E16E131B05E95EC1 /* sticker-garden-party-02.png */; };
+		B728306FCF490F90C4EC04C4 /* WidgetSwapIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8932ADC9CB3BA23A908C9685 /* WidgetSwapIntent.swift */; };
+		BA3ABD4D9A11F811A42C1F67 /* WatchSnapshotStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BA2DE8805FFDCAB51EDDB5 /* WatchSnapshotStorage.swift */; };
+		BC0B73EAE63ED9EAAFFFCE92 /* sticker-tavern-closing-time-06.png in Resources */ = {isa = PBXBuildFile; fileRef = 248468F9F53C704E3E644F2B /* sticker-tavern-closing-time-06.png */; };
+		BDDE4E81EC224B2238BE8D57 /* WatchCompanionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50E9D150B3BA054B047772D /* WatchCompanionStore.swift */; };
+		BF279E3655E4B5D463866174 /* sticker-pet-parade-07.png in Resources */ = {isa = PBXBuildFile; fileRef = B405CB207FEA154F70EE1ED3 /* sticker-pet-parade-07.png */; };
+		C070985103DCCB4DF79E0847 /* sticker-laundry-rave-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 52775B7E9EF74E15B381848A /* sticker-laundry-rave-01.png */; };
+		C64917A0BC4BCB6138AFC640 /* sticker-cosmic-house-party-06.png in Resources */ = {isa = PBXBuildFile; fileRef = 4BD2F82613632DC74F2BD990 /* sticker-cosmic-house-party-06.png */; };
+		CD063BC82BF5A8B9FEB31678 /* PartyPlanningState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B2013EB485B2BCF188C808 /* PartyPlanningState.swift */; };
+		CFADC6C646FB21A90FCA2141 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 87E0C2165D46E0EA6D25C8AE /* Assets.xcassets */; };
+		D0352E5FADEA729B12C8A686 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 649C83ECB5F56008026DDB9A /* CloudSync.swift */; };
+		D3BDC08E09B0E019F82860D5 /* sticker-laundry-rave-05.png in Resources */ = {isa = PBXBuildFile; fileRef = 452B934ADDF94D07B8234029 /* sticker-laundry-rave-05.png */; };
+		D43F004930EF5802FFEFA4BE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF901E4C47C03DAE190F16B /* SettingsView.swift */; };
+		D495342080D646EF739FF25F /* FreeReleaseCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E6D2B0D41A7ABCD130E1E3 /* FreeReleaseCoreTests.swift */; };
+		D79AE33B99DEF411DD6335AB /* sticker-bathroom-bop-05.png in Resources */ = {isa = PBXBuildFile; fileRef = ED750D3F8974C37236E68612 /* sticker-bathroom-bop-05.png */; };
+		D8B36959039235ED56F26848 /* CollectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AB5B14B57A0C142B601594B /* CollectionViews.swift */; };
+		DC11C5ED3D662FDF1E02B823 /* PartySmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBFF706D20762955AE488E48 /* PartySmokeTests.swift */; };
+		DC6959279B6C1EB5C85627E5 /* sticker-kitchen-disco-05.png in Resources */ = {isa = PBXBuildFile; fileRef = CC4CD725710412CE9572A268 /* sticker-kitchen-disco-05.png */; };
+		DE5682A24F205A6B5E40ABA8 /* TaskGroupUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F1C85A2ECF1715A6872EDE /* TaskGroupUITests.swift */; };
+		DF7FF54481804F8B548482E9 /* sticker-toybox-afterparty-06.png in Resources */ = {isa = PBXBuildFile; fileRef = 3BD982623D83C9B93E89AD35 /* sticker-toybox-afterparty-06.png */; };
+		E32DF55004B4EA18B126AAFE /* sticker-tavern-closing-time-07.png in Resources */ = {isa = PBXBuildFile; fileRef = 1133E743F595A16283631678 /* sticker-tavern-closing-time-07.png */; };
+		E7F009A3526031A2EF5D02E4 /* sticker-toybox-afterparty-05.png in Resources */ = {isa = PBXBuildFile; fileRef = F089119F8B3B9D1B96091C95 /* sticker-toybox-afterparty-05.png */; };
+		E8E28FB39116A3CBC2E5AF7A /* sticker-garden-party-08.png in Resources */ = {isa = PBXBuildFile; fileRef = CA00E8ECC32915CEDE8F519E /* sticker-garden-party-08.png */; };
+		EB5ACA48A1FEE96CA0840682 /* sticker-bathroom-bop-06.png in Resources */ = {isa = PBXBuildFile; fileRef = 6BABC509B061558520D166CE /* sticker-bathroom-bop-06.png */; };
+		EC96D938FFCC673F25D7DEB5 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35AB17A6AE7360C5F72DBC5C /* WidgetSnapshot.swift */; };
+		EE69A659D6CAE1B2DA195E41 /* sticker-bathroom-bop-01.png in Resources */ = {isa = PBXBuildFile; fileRef = 3716E0B811369A75C4B8DEBF /* sticker-bathroom-bop-01.png */; };
+		EEC7490E672ED9E021F1792B /* sticker-kitchen-disco-04.png in Resources */ = {isa = PBXBuildFile; fileRef = A5CCC20F7F6CCDB5401586B1 /* sticker-kitchen-disco-04.png */; };
+		EF08623DA4F2AA91439ACE16 /* TaskViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FEB952887075A5C1D50A53 /* TaskViews.swift */; };
+		F17D7B4670EBF8112302AC44 /* WatchSnapshotStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BA2DE8805FFDCAB51EDDB5 /* WatchSnapshotStorage.swift */; };
+		F273AF7613FAC7BA193B0FD3 /* WatchCompanionContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0330F5AF4AB8D9A3DE3CD370 /* WatchCompanionContract.swift */; };
+		F6BBAF5B183E8C1BD66D4CD8 /* sticker-toybox-afterparty-02.png in Resources */ = {isa = PBXBuildFile; fileRef = 2CA96B576F9A2CB55FE2810F /* sticker-toybox-afterparty-02.png */; };
+		F8545507A0BE05D10AD44285 /* CleaningPartyWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A2FC6B470E21EFEFF4F0C64 /* CleaningPartyWatchApp.swift */; };
+		FC94BFBE5C47050A2D650AB7 /* sticker-tavern-closing-time-04.png in Resources */ = {isa = PBXBuildFile; fileRef = 53CA5469B2A5B46BF4520293 /* sticker-tavern-closing-time-04.png */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		010CA8D49E1F62EF50B0794C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1488C55FFEC6F5026480DE02 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FFC6CE6DFAB1C245EA9BBDBA;
+			remoteInfo = CleaningParty;
+		};
+		0CC2FD98EF47ACFA2BDD4B80 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1488C55FFEC6F5026480DE02 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 18E4E5452DB7B2EE52874E73;
+			remoteInfo = CleaningPartyWidget;
+		};
+		1EE10EAC1028563FE61CBB05 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1488C55FFEC6F5026480DE02 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 775E54F0C1A1411BA4D147C5;
+			remoteInfo = CleaningPartyWatchWidget;
+		};
+		6C38DF45E96C325FFC0CC33F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1488C55FFEC6F5026480DE02 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E5D9D55DF3DC833B3294EE7D;
+			remoteInfo = CleaningPartyWatch;
+		};
+		9D88FF3D55D623D189CD5DD9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1488C55FFEC6F5026480DE02 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FFC6CE6DFAB1C245EA9BBDBA;
+			remoteInfo = CleaningParty;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		228B27E41274F15EFA997D6F /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/$(CP_WATCH_EMBED_FOLDER)";
+			dstSubfolderSpec = 16;
+			files = (
+				29B4368CA5B645BFB82BAA16 /* CleaningPartyWatch.app in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7399C3E332061FC9FFC305D9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				01F2904FC34447249CB69EEB /* CleaningPartyWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE61273E3FDB4279B5EA5135 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3AEFDCA8D5D4495872F48C11 /* CleaningPartyWatchWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		02CFE4E34DC1EF81FACBF5BD /* sticker-toybox-afterparty-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-03.png"; sourceTree = "<group>"; };
+		0330F5AF4AB8D9A3DE3CD370 /* WatchCompanionContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCompanionContract.swift; sourceTree = "<group>"; };
+		072BC83F70EC49B5960D7321 /* sticker-toybox-afterparty-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-01.png"; sourceTree = "<group>"; };
+		08577983826E88F47F55D2F7 /* sticker-pet-parade-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-08.png"; sourceTree = "<group>"; };
+		09B478EAA995B76D62F411A9 /* PartySettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartySettingsTests.swift; sourceTree = "<group>"; };
+		0B2F407A79E9CD91766946CC /* sticker-laundry-rave-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-04.png"; sourceTree = "<group>"; };
+		0D920F17C0B653C8A78B9F51 /* SeededWeeklyRefreshUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeededWeeklyRefreshUITests.swift; sourceTree = "<group>"; };
+		0ED1A58234A5FD2A018A30BA /* sticker-cosmic-house-party-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-02.png"; sourceTree = "<group>"; };
+		10EC2C26EB35FBE68ED3CABE /* sticker-garden-party-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-07.png"; sourceTree = "<group>"; };
+		1133E743F595A16283631678 /* sticker-tavern-closing-time-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-07.png"; sourceTree = "<group>"; };
+		1139D22ED02E02C24B5B6DB0 /* WatchCompanionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCompanionTests.swift; sourceTree = "<group>"; };
+		14E3F590FC15FE2F0D5264C8 /* HouseholdControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdControlsView.swift; sourceTree = "<group>"; };
+		1AB5B14B57A0C142B601594B /* CollectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViews.swift; sourceTree = "<group>"; };
+		1BC753E9D70DCD7DB2E995FA /* sticker-bathroom-bop-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-02.png"; sourceTree = "<group>"; };
+		1D83008246429B886C5DAE2F /* sticker-kitchen-disco-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-07.png"; sourceTree = "<group>"; };
+		1EEC481D9B5A5F55E6189660 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		2078ED4820BF8511DCF8950A /* PartyTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyTheme.swift; sourceTree = "<group>"; };
+		248468F9F53C704E3E644F2B /* sticker-tavern-closing-time-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-06.png"; sourceTree = "<group>"; };
+		24BBDBC9F89B9A83BDDBA226 /* sticker-showcase-250.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-showcase-250.png"; sourceTree = "<group>"; };
+		25FCE53CA2F63972B716AB74 /* sticker-garden-party-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-01.png"; sourceTree = "<group>"; };
+		299769E2A461BB642D39726C /* NextTaskWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextTaskWidget.swift; sourceTree = "<group>"; };
+		2A15A922112465C588EDD0E0 /* sticker-laundry-rave-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-02.png"; sourceTree = "<group>"; };
+		2A2FC6B470E21EFEFF4F0C64 /* CleaningPartyWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleaningPartyWatchApp.swift; sourceTree = "<group>"; };
+		2CA96B576F9A2CB55FE2810F /* sticker-toybox-afterparty-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-02.png"; sourceTree = "<group>"; };
+		2EB1D3A2518736391828B128 /* CollectionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsTests.swift; sourceTree = "<group>"; };
+		2F9475B634BD18A23164C78C /* PartyWelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyWelcomeView.swift; sourceTree = "<group>"; };
+		3068E8F6C052D69BD742EB50 /* CleaningPartyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleaningPartyApp.swift; sourceTree = "<group>"; };
+		32B2013EB485B2BCF188C808 /* PartyPlanningState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyPlanningState.swift; sourceTree = "<group>"; };
+		33E16C3EAA452CF61D66DC57 /* SupportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportModels.swift; sourceTree = "<group>"; };
+		35AB17A6AE7360C5F72DBC5C /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		3716E0B811369A75C4B8DEBF /* sticker-bathroom-bop-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-01.png"; sourceTree = "<group>"; };
+		377A01ABBA55291A5B02571D /* sticker-garden-party-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-05.png"; sourceTree = "<group>"; };
+		3BD982623D83C9B93E89AD35 /* sticker-toybox-afterparty-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-06.png"; sourceTree = "<group>"; };
+		3DA5BF24E16E131B05E95EC1 /* sticker-garden-party-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-02.png"; sourceTree = "<group>"; };
+		41B07B4CFE13E34B788A864D /* sticker-bathroom-bop-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-08.png"; sourceTree = "<group>"; };
+		43DEE4B15FD04B3D811B0DF8 /* sticker-tavern-closing-time-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-08.png"; sourceTree = "<group>"; };
+		452B934ADDF94D07B8234029 /* sticker-laundry-rave-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-05.png"; sourceTree = "<group>"; };
+		47108CFD245144D5CD9DC05E /* WatchPartyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPartyViews.swift; sourceTree = "<group>"; };
+		47A25853DE88D3DAF0A4C807 /* sticker-tavern-closing-time-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-05.png"; sourceTree = "<group>"; };
+		48773541568BFB1C78B369C7 /* sticker-laundry-rave-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-06.png"; sourceTree = "<group>"; };
+		48B3BF476FC5A2EECB46E466 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4A904D15F9FCE144D03245EF /* CleaningPartyWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CleaningPartyWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4AF0B1ED57F8AD69134E7607 /* sticker-cosmic-house-party-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-04.png"; sourceTree = "<group>"; };
+		4BD2F82613632DC74F2BD990 /* sticker-cosmic-house-party-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-06.png"; sourceTree = "<group>"; };
+		4CDEE3C51E465FBD5A8C7891 /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
+		4D5B1C69D0D21638B32A8741 /* sticker-cosmic-house-party-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-01.png"; sourceTree = "<group>"; };
+		4D650DA742C7BA3854EA7A48 /* StarterTasks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = StarterTasks.json; sourceTree = "<group>"; };
+		4DE1094B003C5759993B3357 /* sticker-pet-parade-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-06.png"; sourceTree = "<group>"; };
+		52775B7E9EF74E15B381848A /* sticker-laundry-rave-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-01.png"; sourceTree = "<group>"; };
+		53CA5469B2A5B46BF4520293 /* sticker-tavern-closing-time-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-04.png"; sourceTree = "<group>"; };
+		55BD12C862A5E5859419758D /* sticker-garden-party-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-04.png"; sourceTree = "<group>"; };
+		55F6CC344B37923221C072CC /* sticker-toybox-afterparty-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-07.png"; sourceTree = "<group>"; };
+		5610FBB74072D20A77E8476F /* PartyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyStore.swift; sourceTree = "<group>"; };
+		588933E8FE24413220BBF7BE /* PartyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyViews.swift; sourceTree = "<group>"; };
+		58EEB156D02A397700BB3FBD /* sticker-cosmic-house-party-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-07.png"; sourceTree = "<group>"; };
+		648430D77247CAA7ADD873B4 /* GroupTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupTransportTests.swift; sourceTree = "<group>"; };
+		649C83ECB5F56008026DDB9A /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
+		661B4141E4259B89334283C8 /* GroupCloudRecordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupCloudRecordTests.swift; sourceTree = "<group>"; };
+		6BABC509B061558520D166CE /* sticker-bathroom-bop-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-06.png"; sourceTree = "<group>"; };
+		6C7944BEBFF58848F6A25652 /* sticker-bathroom-bop-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-03.png"; sourceTree = "<group>"; };
+		6CF8F764EB1816B6F081E650 /* PartyLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyLogicTests.swift; sourceTree = "<group>"; };
+		6EAE8E5A394971F7075E68B2 /* SeedTasks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedTasks.swift; sourceTree = "<group>"; };
+		7282CCE2B2C388E0DE8856E8 /* sticker-cosmic-house-party-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-03.png"; sourceTree = "<group>"; };
+		739160F0B9C1EFC378FB5F33 /* sticker-bathroom-bop-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-04.png"; sourceTree = "<group>"; };
+		73F50F7F9C1F455642086552 /* CorruptExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorruptExportTests.swift; sourceTree = "<group>"; };
+		740D183A91EBE34B9246262F /* sticker-toybox-afterparty-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-08.png"; sourceTree = "<group>"; };
+		74363BAEB2416EF4CCBB66C1 /* sticker-tavern-closing-time-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-03.png"; sourceTree = "<group>"; };
+		74D9E65094ED588870E9C37C /* sticker-garden-party-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-03.png"; sourceTree = "<group>"; };
+		74F1C85A2ECF1715A6872EDE /* TaskGroupUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskGroupUITests.swift; sourceTree = "<group>"; };
+		763C29BFAFAE161EC84886E8 /* CollectionsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsModels.swift; sourceTree = "<group>"; };
+		7950A2EA124A923CF3AF4084 /* sticker-showcase-1000.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-showcase-1000.png"; sourceTree = "<group>"; };
+		7A555DA51B0C38D892D447DF /* sticker-laundry-rave-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-08.png"; sourceTree = "<group>"; };
+		860DB455E5154DB23101A254 /* sticker-pet-parade-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-05.png"; sourceTree = "<group>"; };
+		86598CE16FE9693B8E0ED681 /* sticker-pet-parade-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-03.png"; sourceTree = "<group>"; };
+		8767E203EF68C5B18A8BF60A /* PartyTaskPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyTaskPicture.swift; sourceTree = "<group>"; };
+		87E0C2165D46E0EA6D25C8AE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8932ADC9CB3BA23A908C9685 /* WidgetSwapIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSwapIntent.swift; sourceTree = "<group>"; };
+		8A620080F04E1C0442018CEE /* sticker-kitchen-disco-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-02.png"; sourceTree = "<group>"; };
+		96AC1BFDE3D73B7A87F4D7C9 /* WidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTests.swift; sourceTree = "<group>"; };
+		98F9E3E210A9BC90009707DD /* sticker-kitchen-disco-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-01.png"; sourceTree = "<group>"; };
+		9A83A66DDA59EEEFE5755F75 /* sticker-showcase-500.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-showcase-500.png"; sourceTree = "<group>"; };
+		9BA2A1A3A3B01CE6C6E70DA9 /* sticker-cosmic-house-party-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-05.png"; sourceTree = "<group>"; };
+		9BB472F72BC7A62A0FBBD75A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		9C8BC53604ED452093CA5907 /* sticker-showcase-2000.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-showcase-2000.png"; sourceTree = "<group>"; };
+		9EBFC9DCFD16D5064F3A297C /* sticker-pet-parade-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-01.png"; sourceTree = "<group>"; };
+		A1BA2DE8805FFDCAB51EDDB5 /* WatchSnapshotStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSnapshotStorage.swift; sourceTree = "<group>"; };
+		A42359ECC31EAEFB0A65585A /* WatchCompanionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCompanionBridge.swift; sourceTree = "<group>"; };
+		A5CCC20F7F6CCDB5401586B1 /* sticker-kitchen-disco-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-04.png"; sourceTree = "<group>"; };
+		A8B22138B575C9EC52E685D3 /* sticker-laundry-rave-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-07.png"; sourceTree = "<group>"; };
+		AB1C1A51683333A06E8D3674 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B405CB207FEA154F70EE1ED3 /* sticker-pet-parade-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-07.png"; sourceTree = "<group>"; };
+		B47F6D5BD1B67DF03BEE7444 /* CleaningPartyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CleaningPartyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4B797FAC8E62DFA72535690 /* CleaningParty.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CleaningParty.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4C2B9BA56D7A65E35BF022C /* sticker-tavern-closing-time-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-02.png"; sourceTree = "<group>"; };
+		B4F4C5570471B95E5DA8A30E /* sticker-bathroom-bop-07.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-07.png"; sourceTree = "<group>"; };
+		B8E6D2B0D41A7ABCD130E1E3 /* FreeReleaseCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeReleaseCoreTests.swift; sourceTree = "<group>"; };
+		BA016F221C980F3CD597862D /* sticker-tavern-closing-time-01.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-tavern-closing-time-01.png"; sourceTree = "<group>"; };
+		BD920D614A848FBF6890719F /* sticker-laundry-rave-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-laundry-rave-03.png"; sourceTree = "<group>"; };
+		C1E04BE7F3E762A480F47760 /* CleaningPartyWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CleaningPartyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C6A5C46FB55F2EC46652C155 /* sticker-kitchen-disco-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-06.png"; sourceTree = "<group>"; };
+		C6FEB952887075A5C1D50A53 /* TaskViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskViews.swift; sourceTree = "<group>"; };
+		C93E353984B145F3C4A78127 /* sticker-cosmic-house-party-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-cosmic-house-party-08.png"; sourceTree = "<group>"; };
+		C9740C3D9F48FB0B7F0975BD /* TaskGroupViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskGroupViews.swift; sourceTree = "<group>"; };
+		CA00E8ECC32915CEDE8F519E /* sticker-garden-party-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-08.png"; sourceTree = "<group>"; };
+		CC4CD725710412CE9572A268 /* sticker-kitchen-disco-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-05.png"; sourceTree = "<group>"; };
+		CDE60B6F75F8C7940FC07A70 /* sticker-kitchen-disco-03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-03.png"; sourceTree = "<group>"; };
+		CDF1D31A6AAA8639ECD4C7BF /* CleaningPartyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CleaningPartyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CEF901E4C47C03DAE190F16B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D55C96FF569C6A8D422F1F98 /* sticker-toybox-afterparty-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-04.png"; sourceTree = "<group>"; };
+		D870D0B36FD8FE8F9B8DE38F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D9A8C824D769B95DF85EA60F /* CloudLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudLifecycleTests.swift; sourceTree = "<group>"; };
+		DB21BD26B655B6CE3341B540 /* LocalPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPreferences.swift; sourceTree = "<group>"; };
+		DB33252D7087EDD7C4073DA3 /* TaskGroups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskGroups.swift; sourceTree = "<group>"; };
+		DDA784CF84E1862FD320D050 /* TaskGroupsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskGroupsTests.swift; sourceTree = "<group>"; };
+		E01353123A30C0E238F6D3EC /* sticker-pet-parade-02.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-02.png"; sourceTree = "<group>"; };
+		E4A0B1FC9D3D5215DC757FA6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E5523DCCCCB5EEC4299CFCA7 /* CleaningPartyWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CleaningPartyWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E81668FD8F0D6D01ABF1B6A4 /* sticker-pet-parade-04.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-pet-parade-04.png"; sourceTree = "<group>"; };
+		EAD484474A0CF1B4D946CEFB /* ReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderService.swift; sourceTree = "<group>"; };
+		EAFE6A2DB8F838295634A5AA /* sticker-garden-party-06.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-garden-party-06.png"; sourceTree = "<group>"; };
+		ED750D3F8974C37236E68612 /* sticker-bathroom-bop-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-bathroom-bop-05.png"; sourceTree = "<group>"; };
+		F089119F8B3B9D1B96091C95 /* sticker-toybox-afterparty-05.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-toybox-afterparty-05.png"; sourceTree = "<group>"; };
+		F1304B2F1E7B9C9E90FE24D3 /* sticker-kitchen-disco-08.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "sticker-kitchen-disco-08.png"; sourceTree = "<group>"; };
+		F197BADEC1A8C1EAEF1BB5FA /* SupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportViews.swift; sourceTree = "<group>"; };
+		F50E9D150B3BA054B047772D /* WatchCompanionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCompanionStore.swift; sourceTree = "<group>"; };
+		FBFF706D20762955AE488E48 /* PartySmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartySmokeTests.swift; sourceTree = "<group>"; };
+		FE21B3991D9243A11CF6EAB3 /* NextTaskComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextTaskComplication.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		12D594E3C7D7BDBB0C24891F /* Stickers */ = {
+			isa = PBXGroup;
+			children = (
+				3716E0B811369A75C4B8DEBF /* sticker-bathroom-bop-01.png */,
+				1BC753E9D70DCD7DB2E995FA /* sticker-bathroom-bop-02.png */,
+				6C7944BEBFF58848F6A25652 /* sticker-bathroom-bop-03.png */,
+				739160F0B9C1EFC378FB5F33 /* sticker-bathroom-bop-04.png */,
+				ED750D3F8974C37236E68612 /* sticker-bathroom-bop-05.png */,
+				6BABC509B061558520D166CE /* sticker-bathroom-bop-06.png */,
+				B4F4C5570471B95E5DA8A30E /* sticker-bathroom-bop-07.png */,
+				41B07B4CFE13E34B788A864D /* sticker-bathroom-bop-08.png */,
+				4D5B1C69D0D21638B32A8741 /* sticker-cosmic-house-party-01.png */,
+				0ED1A58234A5FD2A018A30BA /* sticker-cosmic-house-party-02.png */,
+				7282CCE2B2C388E0DE8856E8 /* sticker-cosmic-house-party-03.png */,
+				4AF0B1ED57F8AD69134E7607 /* sticker-cosmic-house-party-04.png */,
+				9BA2A1A3A3B01CE6C6E70DA9 /* sticker-cosmic-house-party-05.png */,
+				4BD2F82613632DC74F2BD990 /* sticker-cosmic-house-party-06.png */,
+				58EEB156D02A397700BB3FBD /* sticker-cosmic-house-party-07.png */,
+				C93E353984B145F3C4A78127 /* sticker-cosmic-house-party-08.png */,
+				25FCE53CA2F63972B716AB74 /* sticker-garden-party-01.png */,
+				3DA5BF24E16E131B05E95EC1 /* sticker-garden-party-02.png */,
+				74D9E65094ED588870E9C37C /* sticker-garden-party-03.png */,
+				55BD12C862A5E5859419758D /* sticker-garden-party-04.png */,
+				377A01ABBA55291A5B02571D /* sticker-garden-party-05.png */,
+				EAFE6A2DB8F838295634A5AA /* sticker-garden-party-06.png */,
+				10EC2C26EB35FBE68ED3CABE /* sticker-garden-party-07.png */,
+				CA00E8ECC32915CEDE8F519E /* sticker-garden-party-08.png */,
+				98F9E3E210A9BC90009707DD /* sticker-kitchen-disco-01.png */,
+				8A620080F04E1C0442018CEE /* sticker-kitchen-disco-02.png */,
+				CDE60B6F75F8C7940FC07A70 /* sticker-kitchen-disco-03.png */,
+				A5CCC20F7F6CCDB5401586B1 /* sticker-kitchen-disco-04.png */,
+				CC4CD725710412CE9572A268 /* sticker-kitchen-disco-05.png */,
+				C6A5C46FB55F2EC46652C155 /* sticker-kitchen-disco-06.png */,
+				1D83008246429B886C5DAE2F /* sticker-kitchen-disco-07.png */,
+				F1304B2F1E7B9C9E90FE24D3 /* sticker-kitchen-disco-08.png */,
+				52775B7E9EF74E15B381848A /* sticker-laundry-rave-01.png */,
+				2A15A922112465C588EDD0E0 /* sticker-laundry-rave-02.png */,
+				BD920D614A848FBF6890719F /* sticker-laundry-rave-03.png */,
+				0B2F407A79E9CD91766946CC /* sticker-laundry-rave-04.png */,
+				452B934ADDF94D07B8234029 /* sticker-laundry-rave-05.png */,
+				48773541568BFB1C78B369C7 /* sticker-laundry-rave-06.png */,
+				A8B22138B575C9EC52E685D3 /* sticker-laundry-rave-07.png */,
+				7A555DA51B0C38D892D447DF /* sticker-laundry-rave-08.png */,
+				9EBFC9DCFD16D5064F3A297C /* sticker-pet-parade-01.png */,
+				E01353123A30C0E238F6D3EC /* sticker-pet-parade-02.png */,
+				86598CE16FE9693B8E0ED681 /* sticker-pet-parade-03.png */,
+				E81668FD8F0D6D01ABF1B6A4 /* sticker-pet-parade-04.png */,
+				860DB455E5154DB23101A254 /* sticker-pet-parade-05.png */,
+				4DE1094B003C5759993B3357 /* sticker-pet-parade-06.png */,
+				B405CB207FEA154F70EE1ED3 /* sticker-pet-parade-07.png */,
+				08577983826E88F47F55D2F7 /* sticker-pet-parade-08.png */,
+				24BBDBC9F89B9A83BDDBA226 /* sticker-showcase-250.png */,
+				9A83A66DDA59EEEFE5755F75 /* sticker-showcase-500.png */,
+				7950A2EA124A923CF3AF4084 /* sticker-showcase-1000.png */,
+				9C8BC53604ED452093CA5907 /* sticker-showcase-2000.png */,
+				BA016F221C980F3CD597862D /* sticker-tavern-closing-time-01.png */,
+				B4C2B9BA56D7A65E35BF022C /* sticker-tavern-closing-time-02.png */,
+				74363BAEB2416EF4CCBB66C1 /* sticker-tavern-closing-time-03.png */,
+				53CA5469B2A5B46BF4520293 /* sticker-tavern-closing-time-04.png */,
+				47A25853DE88D3DAF0A4C807 /* sticker-tavern-closing-time-05.png */,
+				248468F9F53C704E3E644F2B /* sticker-tavern-closing-time-06.png */,
+				1133E743F595A16283631678 /* sticker-tavern-closing-time-07.png */,
+				43DEE4B15FD04B3D811B0DF8 /* sticker-tavern-closing-time-08.png */,
+				072BC83F70EC49B5960D7321 /* sticker-toybox-afterparty-01.png */,
+				2CA96B576F9A2CB55FE2810F /* sticker-toybox-afterparty-02.png */,
+				02CFE4E34DC1EF81FACBF5BD /* sticker-toybox-afterparty-03.png */,
+				D55C96FF569C6A8D422F1F98 /* sticker-toybox-afterparty-04.png */,
+				F089119F8B3B9D1B96091C95 /* sticker-toybox-afterparty-05.png */,
+				3BD982623D83C9B93E89AD35 /* sticker-toybox-afterparty-06.png */,
+				55F6CC344B37923221C072CC /* sticker-toybox-afterparty-07.png */,
+				740D183A91EBE34B9246262F /* sticker-toybox-afterparty-08.png */,
+			);
+			path = Stickers;
+			sourceTree = "<group>";
+		};
+		1472786FB6A16D127994A8C4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				48B3BF476FC5A2EECB46E466 /* Assets.xcassets */,
+				D870D0B36FD8FE8F9B8DE38F /* PrivacyInfo.xcprivacy */,
+				4D650DA742C7BA3854EA7A48 /* StarterTasks.json */,
+				12D594E3C7D7BDBB0C24891F /* Stickers */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		3E6BADC9EF217DD7777557A0 = {
+			isa = PBXGroup;
+			children = (
+				1472786FB6A16D127994A8C4 /* Resources */,
+				FBEB19A08CEFECDAFE64835D /* Shared */,
+				8CEE118010A8E69FF97AFB2D /* Sources */,
+				D07A0007FDA17B8AEC4496F7 /* Tests */,
+				5F563E9B09A8747F169B30DD /* UITests */,
+				AE7E4627FB2904BB17DD21BF /* WatchApp */,
+				938435BAC0B0F6316202EB56 /* WatchApp */,
+				774F0070743991B1E2B4EAF7 /* WatchWidget */,
+				CC95461A49C5E02283C6E4AE /* WatchWidget */,
+				99D02C2DE45DF0AB5D12D592 /* Widget */,
+				A5D7485CAB3925224CE3D6F5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5F563E9B09A8747F169B30DD /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				FBFF706D20762955AE488E48 /* PartySmokeTests.swift */,
+				0D920F17C0B653C8A78B9F51 /* SeededWeeklyRefreshUITests.swift */,
+				74F1C85A2ECF1715A6872EDE /* TaskGroupUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		774F0070743991B1E2B4EAF7 /* WatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				FE21B3991D9243A11CF6EAB3 /* NextTaskComplication.swift */,
+			);
+			path = WatchWidget;
+			sourceTree = "<group>";
+		};
+		8CEE118010A8E69FF97AFB2D /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				1EEC481D9B5A5F55E6189660 /* AppDelegate.swift */,
+				3068E8F6C052D69BD742EB50 /* CleaningPartyApp.swift */,
+				649C83ECB5F56008026DDB9A /* CloudSync.swift */,
+				763C29BFAFAE161EC84886E8 /* CollectionsModels.swift */,
+				1AB5B14B57A0C142B601594B /* CollectionViews.swift */,
+				14E3F590FC15FE2F0D5264C8 /* HouseholdControlsView.swift */,
+				DB21BD26B655B6CE3341B540 /* LocalPreferences.swift */,
+				9BB472F72BC7A62A0FBBD75A /* Models.swift */,
+				32B2013EB485B2BCF188C808 /* PartyPlanningState.swift */,
+				5610FBB74072D20A77E8476F /* PartyStore.swift */,
+				2078ED4820BF8511DCF8950A /* PartyTheme.swift */,
+				588933E8FE24413220BBF7BE /* PartyViews.swift */,
+				2F9475B634BD18A23164C78C /* PartyWelcomeView.swift */,
+				EAD484474A0CF1B4D946CEFB /* ReminderService.swift */,
+				6EAE8E5A394971F7075E68B2 /* SeedTasks.swift */,
+				CEF901E4C47C03DAE190F16B /* SettingsView.swift */,
+				33E16C3EAA452CF61D66DC57 /* SupportModels.swift */,
+				F197BADEC1A8C1EAEF1BB5FA /* SupportViews.swift */,
+				DB33252D7087EDD7C4073DA3 /* TaskGroups.swift */,
+				C9740C3D9F48FB0B7F0975BD /* TaskGroupViews.swift */,
+				C6FEB952887075A5C1D50A53 /* TaskViews.swift */,
+				A42359ECC31EAEFB0A65585A /* WatchCompanionBridge.swift */,
+				4CDEE3C51E465FBD5A8C7891 /* WidgetBridge.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		938435BAC0B0F6316202EB56 /* WatchApp */ = {
+			isa = PBXGroup;
+			children = (
+				AB1C1A51683333A06E8D3674 /* PrivacyInfo.xcprivacy */,
+			);
+			name = WatchApp;
+			path = Config/WatchApp;
+			sourceTree = "<group>";
+		};
+		99D02C2DE45DF0AB5D12D592 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				299769E2A461BB642D39726C /* NextTaskWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		A5D7485CAB3925224CE3D6F5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B4B797FAC8E62DFA72535690 /* CleaningParty.app */,
+				B47F6D5BD1B67DF03BEE7444 /* CleaningPartyTests.xctest */,
+				CDF1D31A6AAA8639ECD4C7BF /* CleaningPartyUITests.xctest */,
+				4A904D15F9FCE144D03245EF /* CleaningPartyWatch.app */,
+				E5523DCCCCB5EEC4299CFCA7 /* CleaningPartyWatchWidget.appex */,
+				C1E04BE7F3E762A480F47760 /* CleaningPartyWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AE7E4627FB2904BB17DD21BF /* WatchApp */ = {
+			isa = PBXGroup;
+			children = (
+				87E0C2165D46E0EA6D25C8AE /* Assets.xcassets */,
+				2A2FC6B470E21EFEFF4F0C64 /* CleaningPartyWatchApp.swift */,
+				F50E9D150B3BA054B047772D /* WatchCompanionStore.swift */,
+				47108CFD245144D5CD9DC05E /* WatchPartyViews.swift */,
+				A1BA2DE8805FFDCAB51EDDB5 /* WatchSnapshotStorage.swift */,
+			);
+			path = WatchApp;
+			sourceTree = "<group>";
+		};
+		CC95461A49C5E02283C6E4AE /* WatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				E4A0B1FC9D3D5215DC757FA6 /* PrivacyInfo.xcprivacy */,
+			);
+			name = WatchWidget;
+			path = Config/WatchWidget;
+			sourceTree = "<group>";
+		};
+		D07A0007FDA17B8AEC4496F7 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				D9A8C824D769B95DF85EA60F /* CloudLifecycleTests.swift */,
+				2EB1D3A2518736391828B128 /* CollectionsTests.swift */,
+				73F50F7F9C1F455642086552 /* CorruptExportTests.swift */,
+				B8E6D2B0D41A7ABCD130E1E3 /* FreeReleaseCoreTests.swift */,
+				661B4141E4259B89334283C8 /* GroupCloudRecordTests.swift */,
+				648430D77247CAA7ADD873B4 /* GroupTransportTests.swift */,
+				6CF8F764EB1816B6F081E650 /* PartyLogicTests.swift */,
+				09B478EAA995B76D62F411A9 /* PartySettingsTests.swift */,
+				DDA784CF84E1862FD320D050 /* TaskGroupsTests.swift */,
+				1139D22ED02E02C24B5B6DB0 /* WatchCompanionTests.swift */,
+				96AC1BFDE3D73B7A87F4D7C9 /* WidgetTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		FBEB19A08CEFECDAFE64835D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				8767E203EF68C5B18A8BF60A /* PartyTaskPicture.swift */,
+				0330F5AF4AB8D9A3DE3CD370 /* WatchCompanionContract.swift */,
+				35AB17A6AE7360C5F72DBC5C /* WidgetSnapshot.swift */,
+				8932ADC9CB3BA23A908C9685 /* WidgetSwapIntent.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		18E4E5452DB7B2EE52874E73 /* CleaningPartyWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4EA54BAA09B73074C2C75E70 /* Build configuration list for PBXNativeTarget "CleaningPartyWidget" */;
+			buildPhases = (
+				DE11C9F5BA39CF96726CF0E5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CleaningPartyWidget;
+			packageProductDependencies = (
+			);
+			productName = CleaningPartyWidget;
+			productReference = C1E04BE7F3E762A480F47760 /* CleaningPartyWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		4A9BF4557DE9317955C5D1C5 /* CleaningPartyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6809FB253C8E9E777A8CAFC0 /* Build configuration list for PBXNativeTarget "CleaningPartyTests" */;
+			buildPhases = (
+				65CB2A5AFEE7293F6233D526 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A0FB5D2D09B322DB35D4E63 /* PBXTargetDependency */,
+			);
+			name = CleaningPartyTests;
+			packageProductDependencies = (
+			);
+			productName = CleaningPartyTests;
+			productReference = B47F6D5BD1B67DF03BEE7444 /* CleaningPartyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		775E54F0C1A1411BA4D147C5 /* CleaningPartyWatchWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C9BBE829AF25DE47D4CC9F88 /* Build configuration list for PBXNativeTarget "CleaningPartyWatchWidget" */;
+			buildPhases = (
+				CB4B10089CCE0D9E7EB6D48B /* Sources */,
+				5903C0FE474AD0513389353B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CleaningPartyWatchWidget;
+			packageProductDependencies = (
+			);
+			productName = CleaningPartyWatchWidget;
+			productReference = E5523DCCCCB5EEC4299CFCA7 /* CleaningPartyWatchWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9729593709BC45D307781752 /* CleaningPartyUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 87B0F695359846890D17DBDB /* Build configuration list for PBXNativeTarget "CleaningPartyUITests" */;
+			buildPhases = (
+				8B15950501F88D16EA7F9D29 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D42C372C49550AD26CA84D0B /* PBXTargetDependency */,
+			);
+			name = CleaningPartyUITests;
+			packageProductDependencies = (
+			);
+			productName = CleaningPartyUITests;
+			productReference = CDF1D31A6AAA8639ECD4C7BF /* CleaningPartyUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		E5D9D55DF3DC833B3294EE7D /* CleaningPartyWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F18D4C4D0091D7DC2E336370 /* Build configuration list for PBXNativeTarget "CleaningPartyWatch" */;
+			buildPhases = (
+				26AF74E99FFF5A8E6EE6149D /* Sources */,
+				DC0AA1D1ADEF50ACD44FE58B /* Resources */,
+				CE61273E3FDB4279B5EA5135 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8C12555B51120A9099187D38 /* PBXTargetDependency */,
+			);
+			name = CleaningPartyWatch;
+			packageProductDependencies = (
+			);
+			productName = CleaningPartyWatch;
+			productReference = 4A904D15F9FCE144D03245EF /* CleaningPartyWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FFC6CE6DFAB1C245EA9BBDBA /* CleaningParty */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CC2417BFD9897B449C73E25B /* Build configuration list for PBXNativeTarget "CleaningParty" */;
+			buildPhases = (
+				ECEECD44EEE2B3FDE0A73E1D /* Sources */,
+				B62B9DA93EB2D62C2679135A /* Resources */,
+				7399C3E332061FC9FFC305D9 /* Embed Foundation Extensions */,
+				228B27E41274F15EFA997D6F /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				26894BB5DC36AB65FBDF3BE7 /* PBXTargetDependency */,
+				C565B32C77C8D49CC26FEE84 /* PBXTargetDependency */,
+			);
+			name = CleaningParty;
+			packageProductDependencies = (
+			);
+			productName = CleaningParty;
+			productReference = B4B797FAC8E62DFA72535690 /* CleaningParty.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1488C55FFEC6F5026480DE02 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					18E4E5452DB7B2EE52874E73 = {
+						DevelopmentTeam = Z8RNM9MW75;
+						ProvisioningStyle = Automatic;
+					};
+					4A9BF4557DE9317955C5D1C5 = {
+						DevelopmentTeam = Z8RNM9MW75;
+						ProvisioningStyle = Automatic;
+					};
+					775E54F0C1A1411BA4D147C5 = {
+						DevelopmentTeam = Z8RNM9MW75;
+						ProvisioningStyle = Automatic;
+					};
+					9729593709BC45D307781752 = {
+						DevelopmentTeam = Z8RNM9MW75;
+						ProvisioningStyle = Automatic;
+						TestTargetID = FFC6CE6DFAB1C245EA9BBDBA;
+					};
+					E5D9D55DF3DC833B3294EE7D = {
+						DevelopmentTeam = Z8RNM9MW75;
+						ProvisioningStyle = Automatic;
+					};
+					FFC6CE6DFAB1C245EA9BBDBA = {
+						DevelopmentTeam = Z8RNM9MW75;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2ED6A95878A3CB672B29639D /* Build configuration list for PBXProject "CleaningParty" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3E6BADC9EF217DD7777557A0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A5D7485CAB3925224CE3D6F5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FFC6CE6DFAB1C245EA9BBDBA /* CleaningParty */,
+				18E4E5452DB7B2EE52874E73 /* CleaningPartyWidget */,
+				4A9BF4557DE9317955C5D1C5 /* CleaningPartyTests */,
+				9729593709BC45D307781752 /* CleaningPartyUITests */,
+				E5D9D55DF3DC833B3294EE7D /* CleaningPartyWatch */,
+				775E54F0C1A1411BA4D147C5 /* CleaningPartyWatchWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5903C0FE474AD0513389353B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67FB4CCE5EB1FC5710B1D064 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B62B9DA93EB2D62C2679135A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7DBE31EA57FA5CF2FEE2842 /* Assets.xcassets in Resources */,
+				6DAC5499D2AA490F47891FF1 /* PrivacyInfo.xcprivacy in Resources */,
+				A148EC632646DB3CBB15CCC7 /* StarterTasks.json in Resources */,
+				EE69A659D6CAE1B2DA195E41 /* sticker-bathroom-bop-01.png in Resources */,
+				1607FC8A4DB469C195D4E4C6 /* sticker-bathroom-bop-02.png in Resources */,
+				0502D6C49B5FDFCEF7B59B79 /* sticker-bathroom-bop-03.png in Resources */,
+				5DD7D5092D838CABB84E8AAA /* sticker-bathroom-bop-04.png in Resources */,
+				D79AE33B99DEF411DD6335AB /* sticker-bathroom-bop-05.png in Resources */,
+				EB5ACA48A1FEE96CA0840682 /* sticker-bathroom-bop-06.png in Resources */,
+				1F26ADBEE798CF7D4AB74DE4 /* sticker-bathroom-bop-07.png in Resources */,
+				ADD3D6E748361280F5ED13F1 /* sticker-bathroom-bop-08.png in Resources */,
+				696FAAAA161E1941A606EDBF /* sticker-cosmic-house-party-01.png in Resources */,
+				30248E402D35AA0FDDF03AEC /* sticker-cosmic-house-party-02.png in Resources */,
+				5DD4011CCADDADD17169F079 /* sticker-cosmic-house-party-03.png in Resources */,
+				717AB1A040477AF8EC5CDE8E /* sticker-cosmic-house-party-04.png in Resources */,
+				8A3F0C4D86624DD8DBFB3541 /* sticker-cosmic-house-party-05.png in Resources */,
+				C64917A0BC4BCB6138AFC640 /* sticker-cosmic-house-party-06.png in Resources */,
+				1764BC9F157E1442E11FA34B /* sticker-cosmic-house-party-07.png in Resources */,
+				96D82D11AA744EEEF0B1B390 /* sticker-cosmic-house-party-08.png in Resources */,
+				942D389D610FB1AD1257BA5C /* sticker-garden-party-01.png in Resources */,
+				B6D746E1D9BF0FBC0A38BC17 /* sticker-garden-party-02.png in Resources */,
+				0E86A4B3B4DE5BFF1FE272B7 /* sticker-garden-party-03.png in Resources */,
+				4A70621CBB5C907201DA4BDF /* sticker-garden-party-04.png in Resources */,
+				1D3ECFC4C2DE8BBC85FE8F0A /* sticker-garden-party-05.png in Resources */,
+				3B14760182E932BA430AF9B3 /* sticker-garden-party-06.png in Resources */,
+				AE959A684273DBADBECB0499 /* sticker-garden-party-07.png in Resources */,
+				E8E28FB39116A3CBC2E5AF7A /* sticker-garden-party-08.png in Resources */,
+				53C9E2F69EBCA4462FCB5DDB /* sticker-kitchen-disco-01.png in Resources */,
+				5D2182B68AA037D76519DBCB /* sticker-kitchen-disco-02.png in Resources */,
+				8EFC6D9ED832D8863D65ED6B /* sticker-kitchen-disco-03.png in Resources */,
+				EEC7490E672ED9E021F1792B /* sticker-kitchen-disco-04.png in Resources */,
+				DC6959279B6C1EB5C85627E5 /* sticker-kitchen-disco-05.png in Resources */,
+				A12C4DB1FFD7175D8CA0D4D8 /* sticker-kitchen-disco-06.png in Resources */,
+				50F527548BACD4379B832A2E /* sticker-kitchen-disco-07.png in Resources */,
+				001549F5D5FB0FB483B49D44 /* sticker-kitchen-disco-08.png in Resources */,
+				C070985103DCCB4DF79E0847 /* sticker-laundry-rave-01.png in Resources */,
+				5391F799422924F007DEE945 /* sticker-laundry-rave-02.png in Resources */,
+				3DEF695D6F25DCD99A7992AC /* sticker-laundry-rave-03.png in Resources */,
+				28D2EF8E123DD4E8D06FBDC4 /* sticker-laundry-rave-04.png in Resources */,
+				D3BDC08E09B0E019F82860D5 /* sticker-laundry-rave-05.png in Resources */,
+				26BBF8C00C8039058F92AEE0 /* sticker-laundry-rave-06.png in Resources */,
+				51F4211318B0838EA092154E /* sticker-laundry-rave-07.png in Resources */,
+				39AF858A3F103F4B0993420B /* sticker-laundry-rave-08.png in Resources */,
+				03C18F7200B032C7CFC8BB57 /* sticker-pet-parade-01.png in Resources */,
+				34272A729F941CE08D60B0CA /* sticker-pet-parade-02.png in Resources */,
+				2B12F187DCC9781DC8EF4754 /* sticker-pet-parade-03.png in Resources */,
+				8F041859064179A5C8AD20F9 /* sticker-pet-parade-04.png in Resources */,
+				7B8ACF39D21714B5DB66B5D8 /* sticker-pet-parade-05.png in Resources */,
+				80E32B0C913F782D7C9932AF /* sticker-pet-parade-06.png in Resources */,
+				BF279E3655E4B5D463866174 /* sticker-pet-parade-07.png in Resources */,
+				3BF5895DED3781DFA0B961C9 /* sticker-pet-parade-08.png in Resources */,
+				99C0BB418D67DF8762656C3D /* sticker-showcase-1000.png in Resources */,
+				1BDD52FC18648D7216777577 /* sticker-showcase-2000.png in Resources */,
+				4777D2222DC80B77E965E138 /* sticker-showcase-250.png in Resources */,
+				51D46B38E96B48CFAB7A362F /* sticker-showcase-500.png in Resources */,
+				9C75F8D96C3AC52A5A508006 /* sticker-tavern-closing-time-01.png in Resources */,
+				0BB704F224FB1D01C67E004F /* sticker-tavern-closing-time-02.png in Resources */,
+				81A6EE56D6786BE83578203F /* sticker-tavern-closing-time-03.png in Resources */,
+				FC94BFBE5C47050A2D650AB7 /* sticker-tavern-closing-time-04.png in Resources */,
+				1FD9E4B5E726F59917B3B4E1 /* sticker-tavern-closing-time-05.png in Resources */,
+				BC0B73EAE63ED9EAAFFFCE92 /* sticker-tavern-closing-time-06.png in Resources */,
+				E32DF55004B4EA18B126AAFE /* sticker-tavern-closing-time-07.png in Resources */,
+				1F05572E1448662995A276E2 /* sticker-tavern-closing-time-08.png in Resources */,
+				16A743B3744DCED2FDABF599 /* sticker-toybox-afterparty-01.png in Resources */,
+				F6BBAF5B183E8C1BD66D4CD8 /* sticker-toybox-afterparty-02.png in Resources */,
+				414E3CCF7C0E659B79823B39 /* sticker-toybox-afterparty-03.png in Resources */,
+				7EF4EA126ED047004B0A6A7F /* sticker-toybox-afterparty-04.png in Resources */,
+				E7F009A3526031A2EF5D02E4 /* sticker-toybox-afterparty-05.png in Resources */,
+				DF7FF54481804F8B548482E9 /* sticker-toybox-afterparty-06.png in Resources */,
+				8D1EC9A3C1F9C698C4B57C7B /* sticker-toybox-afterparty-07.png in Resources */,
+				18585F117B4384325920CD45 /* sticker-toybox-afterparty-08.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC0AA1D1ADEF50ACD44FE58B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CFADC6C646FB21A90FCA2141 /* Assets.xcassets in Resources */,
+				070D12E66EAE635C30B83FD7 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		26AF74E99FFF5A8E6EE6149D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F8545507A0BE05D10AD44285 /* CleaningPartyWatchApp.swift in Sources */,
+				B1B0F584BBCD4524C505A9F2 /* PartyTaskPicture.swift in Sources */,
+				1AD0CCC922F743EB79399CD9 /* WatchCompanionContract.swift in Sources */,
+				BDDE4E81EC224B2238BE8D57 /* WatchCompanionStore.swift in Sources */,
+				0754EF0D900FCD112B0362B7 /* WatchPartyViews.swift in Sources */,
+				BA3ABD4D9A11F811A42C1F67 /* WatchSnapshotStorage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		65CB2A5AFEE7293F6233D526 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BE34BE8EF6D3BB576A7FA57 /* CloudLifecycleTests.swift in Sources */,
+				6FFE6E667CE17FBA783C2110 /* CollectionsTests.swift in Sources */,
+				58664821F41B76F36CDBDE7A /* CorruptExportTests.swift in Sources */,
+				D495342080D646EF739FF25F /* FreeReleaseCoreTests.swift in Sources */,
+				B08FFDBF22BC3EDA6A581A1A /* GroupCloudRecordTests.swift in Sources */,
+				4F241303CE7D31E8263D6DDB /* GroupTransportTests.swift in Sources */,
+				3130C860EF1D1CA142EA7330 /* PartyLogicTests.swift in Sources */,
+				983E546EAB89634573CC3D16 /* PartySettingsTests.swift in Sources */,
+				51224A39241B5570898390A1 /* TaskGroupsTests.swift in Sources */,
+				5C1A8F6ECE067DF82CB64EC1 /* WatchCompanionTests.swift in Sources */,
+				06B6A241D4174706A4821093 /* WidgetTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8B15950501F88D16EA7F9D29 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC11C5ED3D662FDF1E02B823 /* PartySmokeTests.swift in Sources */,
+				49460BC7047EE6A9043F7EC4 /* SeededWeeklyRefreshUITests.swift in Sources */,
+				DE5682A24F205A6B5E40ABA8 /* TaskGroupUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CB4B10089CCE0D9E7EB6D48B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				96016D71FA3326B9CF0E6C95 /* NextTaskComplication.swift in Sources */,
+				840E884DD71A533FCAD6FC95 /* PartyTaskPicture.swift in Sources */,
+				86F685B4752F34BA9F7FD938 /* WatchCompanionContract.swift in Sources */,
+				F17D7B4670EBF8112302AC44 /* WatchSnapshotStorage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE11C9F5BA39CF96726CF0E5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C3ABAD642ECA4C34F889975 /* NextTaskWidget.swift in Sources */,
+				83D95C847276D2E822F67103 /* PartyTaskPicture.swift in Sources */,
+				341F557ED381F0D3D225DD2E /* WatchCompanionContract.swift in Sources */,
+				AEE6F318F71285B86E0725CD /* WidgetSnapshot.swift in Sources */,
+				B728306FCF490F90C4EC04C4 /* WidgetSwapIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ECEECD44EEE2B3FDE0A73E1D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				211E374AEDB19DCFCC004EE7 /* AppDelegate.swift in Sources */,
+				934695191982DC98E4AD5665 /* CleaningPartyApp.swift in Sources */,
+				D0352E5FADEA729B12C8A686 /* CloudSync.swift in Sources */,
+				D8B36959039235ED56F26848 /* CollectionViews.swift in Sources */,
+				1F98C0DA7E865678FFA57353 /* CollectionsModels.swift in Sources */,
+				1CE3344933DF9B5BF574204F /* HouseholdControlsView.swift in Sources */,
+				78A4CF8D8DF1A5A8B4A89C0A /* LocalPreferences.swift in Sources */,
+				8D7AC1674E6521EFD64049DF /* Models.swift in Sources */,
+				CD063BC82BF5A8B9FEB31678 /* PartyPlanningState.swift in Sources */,
+				A2B5842A0719449CFF7F7E24 /* PartyStore.swift in Sources */,
+				6A4D15CFEA9A0263E50B0895 /* PartyTaskPicture.swift in Sources */,
+				8837016154B7FE428DBD7703 /* PartyTheme.swift in Sources */,
+				0B745296B7CAFE6FBDC6FBFD /* PartyViews.swift in Sources */,
+				786686EC7E693C970D0284DA /* PartyWelcomeView.swift in Sources */,
+				8872B99A8C5BFAAA64E2713F /* ReminderService.swift in Sources */,
+				38AA0CBE641AC77CF82870F2 /* SeedTasks.swift in Sources */,
+				D43F004930EF5802FFEFA4BE /* SettingsView.swift in Sources */,
+				A1C2815879DFC5CF2A8C0DED /* SupportModels.swift in Sources */,
+				A8BB8FDF8E46653D9FC8C714 /* SupportViews.swift in Sources */,
+				51E668F54E2714FDC59F2F23 /* TaskGroupViews.swift in Sources */,
+				B3D8D785C8462290D1D136F5 /* TaskGroups.swift in Sources */,
+				EF08623DA4F2AA91439ACE16 /* TaskViews.swift in Sources */,
+				45892F94E3E82D3B4E1590AB /* WatchCompanionBridge.swift in Sources */,
+				F273AF7613FAC7BA193B0FD3 /* WatchCompanionContract.swift in Sources */,
+				718D294FA248B92DB09B8E3E /* WidgetBridge.swift in Sources */,
+				EC96D938FFCC673F25D7DEB5 /* WidgetSnapshot.swift in Sources */,
+				B27828DF7E236879E485DD4F /* WidgetSwapIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A0FB5D2D09B322DB35D4E63 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FFC6CE6DFAB1C245EA9BBDBA /* CleaningParty */;
+			targetProxy = 9D88FF3D55D623D189CD5DD9 /* PBXContainerItemProxy */;
+		};
+		26894BB5DC36AB65FBDF3BE7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 18E4E5452DB7B2EE52874E73 /* CleaningPartyWidget */;
+			targetProxy = 0CC2FD98EF47ACFA2BDD4B80 /* PBXContainerItemProxy */;
+		};
+		8C12555B51120A9099187D38 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 775E54F0C1A1411BA4D147C5 /* CleaningPartyWatchWidget */;
+			targetProxy = 1EE10EAC1028563FE61CBB05 /* PBXContainerItemProxy */;
+		};
+		C565B32C77C8D49CC26FEE84 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E5D9D55DF3DC833B3294EE7D /* CleaningPartyWatch */;
+			targetProxy = 6C38DF45E96C325FFC0CC33F /* PBXContainerItemProxy */;
+		};
+		D42C372C49550AD26CA84D0B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FFC6CE6DFAB1C245EA9BBDBA /* CleaningParty */;
+			targetProxy = 010CA8D49E1F62EF50B0794C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1C742F1142EE6D5F9F10335C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CleaningParty;
+			};
+			name = Release;
+		};
+		39F4B3175EC53320A51AD63D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningPartyWidget.entitlements;
+				INFOPLIST_FILE = Config/WidgetInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5F87782D6BCE92D1C217039E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningPartyWidget.entitlements;
+				INFOPLIST_FILE = Config/WidgetInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6BB913FA3B3894045CA6AB4D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CleaningParty.app/CleaningParty";
+			};
+			name = Release;
+		};
+		6BF2A5D0D8D325DCD1BE5EC8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningPartyWatch.entitlements;
+				INFOPLIST_FILE = Config/CleaningPartyWatchInfo.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		6E17B3ED8EB90F7137A66B22 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningParty.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				COMPRESS_PNG_FILES = NO;
+				CP_WATCH_EMBED_FOLDER = Watch;
+				"CP_WATCH_EMBED_FOLDER[sdk=iphonesimulator*]" = PlugIns;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty;
+				SDKROOT = iphoneos;
+				STRIP_PNG_TEXT = NO;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		78D0D10AEC0C1FC20C0807DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningPartyWatchWidget.entitlements;
+				INFOPLIST_FILE = Config/CleaningPartyWatchWidgetInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.watchkitapp.widget;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		819394C2F3C4C6FF389E144F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningParty.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				COMPRESS_PNG_FILES = NO;
+				CP_WATCH_EMBED_FOLDER = Watch;
+				"CP_WATCH_EMBED_FOLDER[sdk=iphonesimulator*]" = PlugIns;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty;
+				SDKROOT = iphoneos;
+				STRIP_PNG_TEXT = NO;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8ABFF1497EE9961BF7EFA4A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CleaningParty;
+			};
+			name = Debug;
+		};
+		A3D6F302123AE39A845DE90B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningPartyWatch.entitlements;
+				INFOPLIST_FILE = Config/CleaningPartyWatchInfo.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		A4F12287046CFD01F1D7E3E3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 11;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = Z8RNM9MW75;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		ACF07F240B595A392028A2F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/CleaningPartyWatchWidget.entitlements;
+				INFOPLIST_FILE = Config/CleaningPartyWatchWidgetInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.watchkitapp.widget;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		C186BC2D2C259968545BF161 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aydinsareffhibbert.cleaningparty.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CleaningParty.app/CleaningParty";
+			};
+			name = Debug;
+		};
+		F8B8450405F6CFFD2A3EF961 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 11;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = Z8RNM9MW75;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2ED6A95878A3CB672B29639D /* Build configuration list for PBXProject "CleaningParty" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4F12287046CFD01F1D7E3E3 /* Debug */,
+				F8B8450405F6CFFD2A3EF961 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4EA54BAA09B73074C2C75E70 /* Build configuration list for PBXNativeTarget "CleaningPartyWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5F87782D6BCE92D1C217039E /* Debug */,
+				39F4B3175EC53320A51AD63D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6809FB253C8E9E777A8CAFC0 /* Build configuration list for PBXNativeTarget "CleaningPartyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C186BC2D2C259968545BF161 /* Debug */,
+				6BB913FA3B3894045CA6AB4D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		87B0F695359846890D17DBDB /* Build configuration list for PBXNativeTarget "CleaningPartyUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8ABFF1497EE9961BF7EFA4A0 /* Debug */,
+				1C742F1142EE6D5F9F10335C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C9BBE829AF25DE47D4CC9F88 /* Build configuration list for PBXNativeTarget "CleaningPartyWatchWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				78D0D10AEC0C1FC20C0807DB /* Debug */,
+				ACF07F240B595A392028A2F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CC2417BFD9897B449C73E25B /* Build configuration list for PBXNativeTarget "CleaningParty" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				819394C2F3C4C6FF389E144F /* Debug */,
+				6E17B3ED8EB90F7137A66B22 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F18D4C4D0091D7DC2E336370 /* Build configuration list for PBXNativeTarget "CleaningPartyWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6BF2A5D0D8D325DCD1BE5EC8 /* Debug */,
+				A3D6F302123AE39A845DE90B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1488C55FFEC6F5026480DE02 /* Project object */;
+}

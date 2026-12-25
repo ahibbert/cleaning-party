@@ -1,0 +1,396 @@
+import SwiftUI
+import MessageUI
+
+struct TaskGroupsView: View {
+    @EnvironmentObject private var store: PartyStore
+    @EnvironmentObject private var cloud: CloudSync
+    @AppStorage("cleaningParty.groupMemberName") private var memberName = ""
+    @State private var editing: GroupTemplateDraft?
+    @State private var selectedParty: UUID?
+    @State private var errorMessage: String?
+    @State private var busy = false
+    @State private var showAllHistory = false
+
+    private var nameReady: Bool { !memberName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                PartyHeading(eyebrow: "A little together", title: "Task groups", subtitle: "Save a collection, then start a fresh shared party whenever it suits you.")
+                memberNameCard
+                if !cloud.connected {
+                    Label("Parties stay on this device until you connect a household in Settings.", systemImage: "iphone")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                if !store.groupState.activeParties.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("IN PROGRESS").font(.caption.weight(.heavy)).tracking(1.2)
+                        ForEach(store.groupState.activeParties) { party in
+                            NavigationLink { GroupPartyView(partyID: party.id) } label: { activePartyCard(party) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+                HStack {
+                    Text("YOUR GROUPS").font(.caption.weight(.heavy)).tracking(1.2)
+                    Spacer()
+                    Button("New group", systemImage: "plus") { editing = GroupTemplateDraft() }
+                        .accessibilityIdentifier("newTaskGroup")
+                }
+                if store.groupState.templates.isEmpty {
+                    Text("Add a group of tasks you like to do together. Each start makes a new run.").font(.subheadline).partyCard()
+                }
+                ForEach(store.groupState.templates) { template in
+                    templateCard(template)
+                }
+                if !history.isEmpty {
+                    Text("RECENT HISTORY").font(.caption.weight(.heavy)).tracking(1.2).padding(.top, 6)
+                    ForEach(showAllHistory ? history : Array(history.prefix(8))) { party in historyCard(party) }
+                    if history.count > 8 { Button(showAllHistory ? "Show recent only" : "Show all \(history.count) parties") { showAllHistory.toggle() }.frame(minHeight: 44).accessibilityIdentifier("toggleGroupHistory") }
+                }
+                if cloud.busy { Label("Household sync is in progress. You can retry when it finishes.", systemImage: "arrow.triangle.2.circlepath").font(.footnote).foregroundStyle(.secondary) }
+                if let errorMessage { Text(errorMessage).font(.footnote).foregroundStyle(PartyTheme.coralText).accessibilityIdentifier("groupActionError") }
+            }.partyPage()
+        }
+        .background(PartyTheme.cream)
+        .navigationTitle("Task groups")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: store.groupMemberID) { _, _ in
+            editing = nil
+            selectedParty = nil
+        }
+        .onAppear { cloud.browsingGroups = true }
+        .onDisappear { cloud.browsingGroups = false }
+        .sheet(item: $editing) { draft in
+            NavigationStack { GroupTemplateEditor(template: draft.template) }
+        }
+        .sheet(isPresented: Binding(get: { selectedParty != nil }, set: { if !$0 { selectedParty = nil } })) {
+            if let id = selectedParty { NavigationStack { GroupPartyView(partyID: id) } }
+        }
+        .alert("Couldn’t update the group party", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            Button("OK", role: .cancel) { errorMessage = nil }
+        } message: { Text(errorMessage ?? "Try again when the household connection is ready.") }
+    }
+
+    private var history: [GroupParty] { store.groupState.parties.filter { !$0.isActive }.sorted { ($0.endedAt ?? $0.startedAt) > ($1.endedAt ?? $1.startedAt) } }
+
+    private var memberNameCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("YOUR NAME FOR SHARED PARTIES").font(.caption.weight(.heavy))
+            TextField("Name", text: $memberName).textContentType(.givenName).accessibilityIdentifier("groupMemberName")
+            Text("Saved on this device. It appears beside tasks you complete.").font(.caption).foregroundStyle(.secondary)
+        }.partyCard()
+    }
+
+    private func activePartyCard(_ party: GroupParty) -> some View {
+        let done = party.completions.count
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack { Label(party.name, systemImage: "person.2.fill").font(.headline); Spacer(); Text("Join or resume ›").font(.caption.weight(.semibold)) }
+            Text("Started by \(party.starter.name) · \(done) of \(party.items.count) done")
+                .font(.subheadline).foregroundStyle(.secondary)
+        }.foregroundStyle(PartyTheme.ink).partyCard().accessibilityIdentifier("activeGroup-\(party.id.uuidString)")
+    }
+
+    private func templateCard(_ template: TaskGroupTemplate) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(template.name).font(.title3.bold())
+                Spacer()
+                Button("Edit") { editing = GroupTemplateDraft(template: template) }.accessibilityLabel("Edit \(template.name)")
+            }
+            let selected = store.availableGroupTasks(template)
+            Text(selected.map(\.name).joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+            if selected.count < template.taskIDs.count {
+                Text("Some tasks are no longer available. Edit this group before starting.").font(.caption)
+            }
+            if template == TaskGroupTemplate.weekly { Text("Suggested extra weekly cleaning tasks: floor trash, floor items, and upstairs floors. Edit these proposals to suit your home.").font(.caption).foregroundStyle(.secondary) }
+            if let running = store.groupState.activeParty(for: template.id) {
+                NavigationLink { GroupPartyView(partyID: running.id) } label: {
+                    Label("Open active party · \(running.completions.count) of \(running.items.count) done", systemImage: "arrow.turn.down.right")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }.accessibilityIdentifier("openGroup-\(template.id.uuidString)")
+            } else {
+                Button { start(template) } label: {
+                    Label("Start \(template.name)", systemImage: "sparkles").frame(maxWidth: .infinity, minHeight: 48)
+                }.buttonStyle(PartyButtonStyle()).disabled(!nameReady || store.lifecycleMutationBlocked || cloud.busy || busy || selected.isEmpty || selected.count != template.taskIDs.count)
+                    .accessibilityIdentifier("startGroup-\(template.id.uuidString)")
+            }
+        }.partyCard()
+    }
+
+    private func historyCard(_ party: GroupParty) -> some View {
+        NavigationLink { GroupPartyView(partyID: party.id, showsHistory: true) } label: {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(party.name).font(.headline)
+                Text("\(party.completions.count) of \(party.items.count) tasks · \((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))")
+                    .font(.caption).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(PartyTheme.ink).partyCard()
+        }.buttonStyle(.plain).accessibilityIdentifier("groupHistory-" + party.id.uuidString)
+    }
+
+    private func start(_ template: TaskGroupTemplate) {
+        guard !busy, !cloud.busy, !store.lifecycleMutationBlocked, nameReady,
+              store.groupState.templates.contains(where: { $0.id == template.id }) else { return }
+        let startingMemberID = store.groupMemberID
+        busy = true; errorMessage = nil
+        Task {
+            defer { busy = false }
+            do {
+                let party = try await cloud.performGroup(.start(groupID: template.id), name: cleanName, store: store)
+                guard store.groupMemberID == startingMemberID else { return }
+                guard party.isActive, store.groupState.activeParty(for: template.id)?.id == party.id else {
+                    errorMessage = "That party has wrapped up. See history below or start a fresh party."
+                    return
+                }
+                selectedParty = party.id // An existing winner opens with its Join action.
+            } catch { errorMessage = error.localizedDescription }
+        }
+    }
+    private var cleanName: String { String(memberName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(50)) }
+}
+
+private struct GroupTemplateDraft: Identifiable {
+    let id = UUID()
+    var template: TaskGroupTemplate
+    init(template: TaskGroupTemplate = TaskGroupTemplate(id: UUID(), name: "", taskIDs: [], updatedAt: Date())) { self.template = template }
+}
+
+private struct GroupTemplateEditor: View {
+    @EnvironmentObject private var store: PartyStore
+    @Environment(\.dismiss) private var dismiss
+    let template: TaskGroupTemplate
+    @State private var name: String
+    @State private var taskIDs: [String]
+    @State private var error: String?
+    @State private var saving = false
+    @State private var deleting = false
+    private var missing: [String] { taskIDs.filter { id in !store.groupChoices.contains(where: { $0.id == id }) } }
+    private var selected: Set<String> { Set(taskIDs) }
+    init(template: TaskGroupTemplate) { self.template = template; _name = State(initialValue: template.name); _taskIDs = State(initialValue: template.taskIDs) }
+
+    var body: some View {
+        Form {
+            Section("Name your group") { TextField("Group name", text: $name).accessibilityIdentifier("groupName") }
+            if !missing.isEmpty {
+                Section("No longer available") {
+                    ForEach(missing, id: \.self) { id in
+                        let title = store.tasks.first { $0.id == id }?.name ?? SeedTasks.all.first { $0.id == id }?.name ?? "Removed task"
+                        Button("Remove " + title) { taskIDs.removeAll { $0 == id } }
+                    }
+                }
+            }
+            Section("Tasks in this group") {
+                ForEach(store.groupChoices) { task in
+                    Button {
+                        if selected.contains(task.id) { taskIDs.removeAll { $0 == task.id } }
+                        else { taskIDs.append(task.id) }
+                    } label: {
+                        HStack { Text(task.name).foregroundStyle(PartyTheme.ink); Spacer(); Image(systemName: selected.contains(task.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(selected.contains(task.id) ? PartyTheme.coralText : Color.secondary) }
+                    }.buttonStyle(.plain).accessibilityIdentifier("groupTask-\(task.id)")
+                }
+            }
+            if !template.name.isEmpty {
+                Section {
+                    Button("Remove group", role: .destructive) { deleting = true }
+                        .confirmationDialog("Remove this group? Your tasks, active parties and history will stay.", isPresented: $deleting, titleVisibility: .visible) {
+                            Button("Remove group", role: .destructive) {
+                                if store.removeGroup(id: template.id) { dismiss() } else { error = "This group has changed. Reopen it to try again." }
+                            }
+                        }
+                }
+            }
+            if let error { Section { Text(error).foregroundStyle(PartyTheme.coralText) } }
+            Section { Text("Tasks remain available on their own. Each party keeps the task snapshot it started with.").font(.footnote) }
+        }
+        .scrollContentBackground(.hidden).background(PartyTheme.cream)
+        .navigationTitle(template.name.isEmpty ? "New group" : "Edit group")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    saving = true
+                    let existingID = template.name.isEmpty ? nil : template.id
+                    let ok = store.saveGroup(id: existingID, name: name.trimmingCharacters(in: .whitespacesAndNewlines), taskIDs: taskIDs)
+                    saving = false
+                    if ok { dismiss() } else { error = store.notice ?? "Check the group name and tasks, then try again." }
+                }.disabled(saving || store.lifecycleMutationBlocked || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || taskIDs.isEmpty || !missing.isEmpty || taskIDs.count > 30)
+                    .accessibilityIdentifier("saveGroup")
+            }
+        }
+    }
+}
+
+struct GroupPartyView: View {
+    @EnvironmentObject private var store: PartyStore
+    @EnvironmentObject private var cloud: CloudSync
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("cleaningParty.groupMemberName") private var memberName = ""
+    let partyID: UUID
+    var showsHistory = false
+    @State private var busy = false
+    @State private var showEndConfirmation = false
+    @State private var showInvite = false
+    @State private var showCelebration = false
+    @State private var actionError: String?
+
+    @State private var openingMemberID: String?
+    private var party: GroupParty? {
+        guard openingMemberID == nil || openingMemberID == store.groupMemberID else { return nil }
+        return store.groupState.parties.first(where: { $0.id == partyID })
+    }
+    private var isMember: Bool { party?.members.contains(where: { $0.id == store.groupMemberID }) ?? false }
+    private var cleanName: String { String(memberName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(50)) }
+    private var actionName: String { cleanName.isEmpty ? (party?.members.first(where: { $0.id == store.groupMemberID })?.name ?? "") : cleanName }
+
+    var body: some View {
+        Group {
+            if let party {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        PartyHeading(eyebrow: party.isActive ? "A shared little rhythm" : "Saved in your history", title: party.name, subtitle: party.isActive ? "One checklist for everyone in this party." : "This party’s task snapshot and progress are kept here.")
+                        HStack { Label("Started by \(party.starter.name)", systemImage: "person.fill"); Spacer(); Text("\(party.completions.count) / \(party.items.count) done") }.font(.subheadline).partyCard()
+                        if party.isActive && !isMember {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("YOUR NAME FOR THIS PARTY").font(.caption.weight(.heavy))
+                                TextField("Name", text: $memberName).textContentType(.givenName).accessibilityIdentifier("groupMemberName")
+                            }.partyCard()
+                            Button { perform(.join(partyID: party.id)) } label: { Label("Join this party", systemImage: "person.badge.plus").frame(maxWidth: .infinity, minHeight: 50) }
+                                .buttonStyle(PartyButtonStyle()).disabled(busy || cloud.busy || store.lifecycleMutationBlocked || cleanName.isEmpty)
+                                .accessibilityIdentifier("joinGroupParty")
+                        }
+                        if party.isActive && party.starter.id == store.groupMemberID && cloud.connected && MFMessageComposeViewController.canSendText() {
+                            Button { showInvite = true } label: { Label("Invite privately in Messages", systemImage: "message").frame(maxWidth: .infinity, minHeight: 46) }
+                                .disabled(!cloud.connected || !MFMessageComposeViewController.canSendText()).accessibilityIdentifier("inviteGroupParty")
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("THE CHECKLIST").font(.caption.weight(.heavy)).tracking(1.2)
+                            ForEach(party.items) { item in checklistRow(item, party: party) }
+                        }
+                        if party.isActive && isMember {
+                            Button("End this party early", role: .destructive) { showEndConfirmation = true }
+                                .frame(maxWidth: .infinity, minHeight: 44).disabled(busy || cloud.busy || store.lifecycleMutationBlocked).accessibilityIdentifier("endGroupParty")
+                        }
+                        if let actionError { Text(actionError).font(.footnote).foregroundStyle(PartyTheme.coralText).accessibilityIdentifier("groupPartyError") }
+                    }.partyPage()
+                }.background(PartyTheme.cream)
+                    .navigationTitle(party.isActive ? "Group party" : "Party history")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.accessibilityIdentifier("closeGroupParty") } }
+                    .confirmationDialog("End this party? Progress so far will stay in history.", isPresented: $showEndConfirmation, titleVisibility: .visible) {
+                        Button("End party", role: .destructive) { perform(.end(partyID: party.id)) }
+                        Button("Keep going", role: .cancel) { }
+                    }
+                    .sheet(isPresented: $showCelebration) { GroupPartyCelebration(party: party) }
+                    .sheet(isPresented: $showInvite) { MessageComposer(message: "\(party.starter.name) started \(party.name) — join us in Cleaning Party!") }
+            } else {
+                ContentUnavailableView("Party no longer available", systemImage: "person.2.slash", description: Text("The household changed. Return to Task groups and refresh the current list."))
+                    .navigationTitle("Task groups")
+            }
+        }
+        .overlay { if busy { ProgressView("Syncing shared party…").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16)) } }
+        .onChange(of: party?.isComplete) { wasComplete, isComplete in
+            guard wasComplete == false, isComplete == true, party?.endedAt != nil, isMember, !showsHistory else { return }
+            showCelebration = true
+        }
+        .onAppear { if openingMemberID == nil { openingMemberID = store.groupMemberID } }
+        .onChange(of: store.groupMemberID) { _, _ in actionError = "The household changed. Return to Task groups to open its current party." }
+        .alert("Couldn’t update the party", isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
+            Button("OK", role: .cancel) { actionError = nil }
+        } message: { Text(actionError ?? "Try again when the household connection is ready.") }
+    }
+
+    @ViewBuilder private func checklistRow(_ item: PartyItem, party: GroupParty) -> some View {
+        let check = party.completions[item.taskID]
+        let canAct = party.isActive && isMember && check == nil
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: check == nil ? "circle" : "checkmark.circle.fill").font(.title3).foregroundStyle(check == nil ? PartyTheme.coral : PartyTheme.mint).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title).font(.headline).foregroundStyle(PartyTheme.ink)
+                if let check { Text("Done by \(check.member.name) · \(check.completedAt.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary) }
+                else if !item.steps.isEmpty { Text(item.steps.joined(separator: "\n")).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            }
+            Spacer(minLength: 0)
+            if canAct {
+                Button("Done") { complete(item, party: party) }.buttonStyle(.borderedProminent).tint(PartyTheme.coralText).accessibilityLabel("Complete \(item.title)").disabled(busy || cloud.busy || store.lifecycleMutationBlocked).accessibilityIdentifier("completeGroupTask-\(item.taskID)")
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading).partyCard()
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("\(item.title), \(check.map { "done by \($0.member.name)" } ?? "not complete")")
+    }
+
+    private func complete(_ item: PartyItem, party original: GroupParty) {
+        guard !busy, !cloud.busy, store.groupState.activeParty(for: original.groupID)?.id == original.id,
+              store.groupState.activeParty(for: original.groupID)?.completions[item.taskID] == nil else { return }
+        perform(.complete(partyID: original.id, taskID: item.taskID))
+    }
+
+    private func perform(_ action: GroupAction) {
+        guard !busy, !cloud.busy, !store.lifecycleMutationBlocked, let old = party else { return }
+        let actingMemberID = store.groupMemberID
+        busy = true; actionError = nil
+        Task {
+            defer { busy = false }
+            do {
+                _ = try await cloud.performGroup(action, name: actionName, store: store)
+                guard store.groupMemberID == actingMemberID,
+                      store.groupState.parties.contains(where: { $0.id == partyID && $0.id == old.id }) else { return }
+            } catch { actionError = error.localizedDescription }
+        }
+    }
+}
+
+private struct GroupPartyCelebration: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @AppStorage(PartyLocalKeys.reduceMotion) private var appReduceMotion = false
+    @AppStorage(PartyLocalKeys.quietRewards) private var quietRewards = false
+    let party: GroupParty
+    @State private var appeared = false
+    private var reduced: Bool { systemReduceMotion || appReduceMotion }
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                PartyIcon(symbol: quietRewards ? "heart.fill" : "party.popper.fill", index: 1).scaleEffect(appeared && !quietRewards ? 1.2 : 1).animation(reduced ? nil : .spring(duration: 0.5), value: appeared).padding(20)
+                PartyHeading(eyebrow: "That’s a wrap", title: quietRewards ? "Time well given." : "Look at you,\nparty stars!", subtitle: "You made a little space for home, together.")
+                Text("\(party.items.count) tasks done").font(.title2.bold()).partyCard()
+                Button("Back to the party") { dismiss() }.buttonStyle(PartyButtonStyle())
+            }.partyPage()
+        }.background(PartyTheme.cream).onAppear { appeared = true }
+    }
+}
+
+private struct MessageComposer: UIViewControllerRepresentable {
+    @Environment(\.dismiss) private var dismiss
+    let message: String
+    func makeUIViewController(context: Context) -> MFMessageComposeViewController {
+        let composer = MFMessageComposeViewController()
+        composer.body = message
+        composer.messageComposeDelegate = context.coordinator
+        return composer
+    }
+    func updateUIViewController(_ controller: MFMessageComposeViewController, context: Context) { }
+    func makeCoordinator() -> Coordinator { Coordinator(dismiss: dismiss) }
+    final class Coordinator: NSObject, MFMessageComposeViewControllerDelegate {
+        let dismiss: DismissAction
+        init(dismiss: DismissAction) { self.dismiss = dismiss }
+        func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) { dismiss() }
+    }
+}
+
+struct GroupHomeResumeSection: View {
+    @EnvironmentObject private var store: PartyStore
+    var body: some View {
+        if !store.groupState.activeParties.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("GROUP PARTIES IN PROGRESS").font(.caption.weight(.heavy)).tracking(1.2)
+                ForEach(store.groupState.activeParties) { party in
+                    NavigationLink { GroupPartyView(partyID: party.id) } label: {
+                        Label("\(party.name) · \(party.completions.count) of \(party.items.count) done", systemImage: "person.2.fill")
+                            .font(.headline).foregroundStyle(PartyTheme.ink).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).partyCard()
+                    }.buttonStyle(.plain).accessibilityIdentifier("homeGroup-\(party.id.uuidString)")
+                }
+            }
+        }
+    }
+}

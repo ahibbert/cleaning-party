@@ -1,0 +1,204 @@
+import Foundation
+import CryptoKit
+
+/// The same slot on two phones has the same record name, even before either
+/// has seen the other's start. A new slot is possible only after the last ends.
+enum GroupIdentity {
+    static func id(_ components: String) -> UUID {
+        let b = Array(SHA256.hash(data: Data(components.utf8)).prefix(16))
+        return UUID(uuid: (b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+                           b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]))
+    }
+}
+
+struct TaskGroupTemplate: Codable, Identifiable, Equatable {
+    let id: UUID
+    let name: String
+    let taskIDs: [String]
+    let updatedAt: Date
+    var deleted = false
+    static let weeklyID = UUID(uuidString: "A1759284-E23D-452D-AB4F-738A735FF215")!
+    static let weekly = TaskGroupTemplate(id: weeklyID, name: "Weekly Refresh",
+        taskIDs: ["balcony", "sadie-nappy-bag", "sadie-daycare-bag", "floor-trash", "floor-items", "upstairs-floor"],
+        updatedAt: Date(timeIntervalSince1970: 0))
+
+    // Keep the example bags out of everyone's standalone list and onboarding.
+    static let examples = [
+        HouseholdTask(id: "sadie-nappy-bag", name: "Reset Sadie’s nappy bag", estimateMinutes: 3,
+                      steps: ["Take out used items.", "Top up nappies, wipes and a spare outfit."],
+                      symbol: "bag.fill", updatedAt: Date(timeIntervalSince1970: 0)),
+        HouseholdTask(id: "sadie-daycare-bag", name: "Reset Sadie’s daycare bag", estimateMinutes: 5,
+                      steps: ["Empty the bag.", "Pack fresh clothes and the next daycare essentials."],
+                      symbol: "backpack.fill", updatedAt: Date(timeIntervalSince1970: 0))
+    ]
+    var valid: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.count <= 120 &&
+        (1...30).contains(taskIDs.count) && Set(taskIDs).count == taskIDs.count && taskIDs.allSatisfy { !$0.isEmpty }
+    }
+    func supersedes(_ other: Self) -> Bool {
+        if updatedAt != other.updatedAt { return updatedAt > other.updatedAt }
+        if deleted != other.deleted { return deleted }
+        if name != other.name { return name > other.name }
+        return other.taskIDs.lexicographicallyPrecedes(taskIDs)
+    }
+}
+
+struct GroupMember: Codable, Identifiable, Equatable {
+    let id: String
+    let name: String
+    var valid: Bool { !id.isEmpty && !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.count <= 50 }
+}
+
+struct GroupCheck: Codable, Equatable {
+    let completionID: UUID
+    var member: GroupMember
+    let completedAt: Date
+}
+
+enum GroupAction {
+    case start(groupID: UUID)
+    case join(partyID: UUID)
+    case complete(partyID: UUID, taskID: String)
+    case end(partyID: UUID)
+}
+
+enum GroupFailure: LocalizedError {
+    case missing, empty, closed, joinFirst, unavailable, invalid, unsaved, timed, busy
+    var errorDescription: String? {
+        switch self {
+        case .missing: "This group has changed. Open Groups again to see what’s available."
+        case .empty: "Choose at least one available task for this group."
+        case .closed: "This party has wrapped up. Your progress is in history."
+        case .joinFirst: "Join the party to tick off a task."
+        case .unavailable: "Connect to your shared household to make this change. Try again when you’re back online."
+        case .invalid: "This party couldn’t be read safely. Your saved work is still here."
+        case .unsaved: "We couldn’t save this change. Check your storage and refresh the party."
+        case .timed: "This task is in your timed party. Wrap up the timer first."
+        case .busy: "Your household is syncing. Try again in a moment."
+        }
+    }
+}
+
+struct GroupParty: Codable, Identifiable, Equatable {
+    let groupID: UUID
+    let generation: Int
+    let name: String
+    let items: [PartyItem]
+    let startedAt: Date
+    var starter: GroupMember
+    var members: [GroupMember]
+    var completions: [String: GroupCheck] = [:]
+    var endedAt: Date?
+    static func slot(_ group: UUID, _ generation: Int) -> UUID {
+        GroupIdentity.id("group-party/\(group.uuidString)/\(generation)")
+    }
+    var id: UUID { Self.slot(groupID, generation) }
+    var isComplete: Bool { !items.isEmpty && completions.count == items.count }
+    var isActive: Bool { endedAt == nil }
+    var valid: Bool {
+        let ids = Set(items.map(\.taskID))
+        return generation > 0 && generation < Int.max && !name.isEmpty && name.count <= 120 &&
+            (1...30).contains(items.count) && ids.count == items.count &&
+            items.allSatisfy { !$0.taskID.isEmpty && !$0.title.isEmpty && $0.scope == .full } &&
+            members.first == starter && members.allSatisfy(\.valid) && Set(members.map(\.id)).count == members.count &&
+            completions.allSatisfy { ids.contains($0.key) && members.contains($0.value.member) } &&
+            !(isComplete && isActive)
+    }
+
+    /// Only run this reducer against the latest accepted revision. If a save
+    /// conflicts, replay the intent against the winner, never replace its map.
+    mutating func apply(_ action: GroupAction, by actor: GroupMember, at now: Date) throws {
+        guard actor.valid else { throw GroupFailure.invalid }
+        switch action {
+        case .start(let group):
+            guard group == groupID else { throw GroupFailure.missing }
+        case .join(let party):
+            guard party == id else { throw GroupFailure.missing }
+            guard isActive else { throw GroupFailure.closed }
+            if !members.contains(where: { $0.id == actor.id }) { members.append(actor) }
+        case let .complete(party, taskID):
+            guard party == id, items.contains(where: { $0.taskID == taskID }) else { throw GroupFailure.missing }
+            guard completions[taskID] == nil else { return } // Lost reply or another member got there first.
+            guard isActive else { throw GroupFailure.closed }
+            guard let member = members.first(where: { $0.id == actor.id }) else { throw GroupFailure.joinFirst }
+            completions[taskID] = GroupCheck(completionID: UUID(), member: member, completedAt: now)
+            if isComplete { endedAt = now }
+        case .end(let party):
+            guard party == id else { throw GroupFailure.missing }
+            guard isActive else { return }
+            guard members.contains(where: { $0.id == actor.id }) else { throw GroupFailure.joinFirst }
+            endedAt = now
+        }
+    }
+
+    func sameSnapshot(as other: Self) -> Bool {
+        id == other.id && name == other.name && items == other.items && starter == other.starter && startedAt == other.startedAt
+    }
+
+    func quickCompletion(for taskID: String) -> QuickCompletion? {
+        guard let check = completions[taskID], let item = items.first(where: { $0.taskID == taskID }) else { return nil }
+        return QuickCompletion(id: check.completionID,
+                               taskID: taskID, title: item.title, completedAt: check.completedAt, undoneCompletionID: nil)
+    }
+}
+
+struct GroupState: Codable, Equatable {
+    static let pollInterval: Duration = .seconds(5)
+    var records: [TaskGroupTemplate] = [.weekly]
+    var parties: [GroupParty] = []
+    var templates: [TaskGroupTemplate] { records.filter { !$0.deleted }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } }
+    var activeParties: [GroupParty] { parties.filter(\.isActive).sorted { $0.startedAt > $1.startedAt } }
+    func activeParty(for id: UUID) -> GroupParty? { parties.first { $0.groupID == id && $0.isActive } }
+    func nextGeneration(for id: UUID) -> Int { (parties.filter { $0.groupID == id }.map(\.generation).max() ?? 0) + 1 }
+
+    var valid: Bool {
+        records.allSatisfy(\.valid) && Set(records.map(\.id)).count == records.count &&
+        parties.allSatisfy(\.valid) && Set(parties.map(\.id)).count == parties.count &&
+        Set(activeParties.map(\.groupID)).count == activeParties.count &&
+        activeParties.allSatisfy { nextGeneration(for: $0.groupID) - 1 == $0.generation }
+    }
+
+    // A trial has no iCloud account yet. Keep the starter, membership and all
+    // previous checkmarks attached to the same person on first connection.
+    mutating func promote(from old: String, to new: String) {
+        func remap(_ member: GroupMember) -> GroupMember {
+            member.id == old ? GroupMember(id: new, name: member.name) : member
+        }
+        for index in parties.indices {
+            parties[index].starter = remap(parties[index].starter)
+            parties[index].members = parties[index].members.map(remap)
+            parties[index].completions = parties[index].completions.mapValues { check in
+                var updated = check
+                updated.member = remap(check.member)
+                return updated
+            }
+        }
+    }
+
+    func divergentGroups(from server: Self) -> Set<UUID> {
+        Set(server.parties.compactMap { run in
+            guard let local = parties.first(where: { $0.id == run.id }) else { return nil }
+            return local.sameSnapshot(as: run) ? nil : run.groupID
+        })
+    }
+
+    mutating func merge(_ incoming: Self) {
+        for group in incoming.records {
+            if let i = records.firstIndex(where: { $0.id == group.id }) {
+                if group.supersedes(records[i]) { records[i] = group }
+            } else { records.append(group) }
+        }
+        for run in incoming.parties {
+            if let i = parties.firstIndex(where: { $0.id == run.id }) {
+                // Successive confirmed CloudKit revisions can only add members,
+                // mark tasks and close. Late reads must not undo any of those.
+                let old = parties[i]
+                if old.isActive && old.sameSnapshot(as: run) &&
+                    run.members.starts(with: old.members) &&
+                    old.completions.allSatisfy({ run.completions[$0.key] == $0.value }) {
+                    parties[i] = run
+                }
+            } else { parties.append(run) }
+        }
+    }
+}
