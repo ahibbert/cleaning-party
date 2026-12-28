@@ -119,7 +119,7 @@ final class WidgetSnapshotTests: XCTestCase {
     func testEquivalentHouseholdReplacementStillRevokesDisplayedAction() throws {
         let (root, store, storage, defaults) = try fixture(); defer { try? FileManager.default.removeItem(at: root) }
         let url = try startURL(store, storage, defaults), epoch = store.widgetActionEpoch
-        XCTAssertTrue(store.replaceHousehold(tasks: store.tasks, sessions: store.sessions, settings: nil))
+        XCTAssertTrue(store.replaceHousehold(tasks: store.tasks, sessions: store.sessions, sharedSettings: nil))
         XCTAssertNotEqual(store.widgetActionEpoch, epoch)
         XCTAssertFalse(store.handleWidgetURL(url, storage: storage, defaults: defaults)); XCTAssertNil(store.active)
     }

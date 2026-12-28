@@ -128,7 +128,7 @@ final class FreeReleaseLogicTests: XCTestCase {
         let event = TimingEstimateExclusion(timingID: timing.id, createdAt: date)
         XCTAssertTrue(store.mergeRemoteHousehold(tasks: [], sessions: [], quick: [], events: [], awards: [], showcases: [], timingExclusions: [event], guestResetRoutine: nil))
         let session = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60, work: [timing], endedAt: date)
-        store.merge(tasks: [task], sessions: [session], settings: nil)
+        store.merge(tasks: [task], sessions: [session], sharedSettings: nil)
         XCTAssertEqual(store.statistics(task, scope: .full).count, 0)
         let oldTasks = store.tasks, oldSessions = store.sessions, oldEvents = store.timingExclusions
         try FileManager.default.removeItem(at: file)

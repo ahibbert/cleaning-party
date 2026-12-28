@@ -177,7 +177,7 @@ final class CollectionLedgerTests: XCTestCase {
             PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: seconds,
                 work: [TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: seconds, finishedAt: date.addingTimeInterval(-200000 - Double(index)))], endedAt: date.addingTimeInterval(-200000 - Double(index)))
         }
-        store.merge(tasks: [], sessions: samples, settings: nil)
+        store.merge(tasks: [], sessions: samples, sharedSettings: nil)
         let before = store.statistics(task, scope: .full), estimate = PartyLogic.estimate(task, sessions: store.sessions)
         XCTAssertEqual(before.count, 3); XCTAssertEqual(before.averageSeconds, 180)
         XCTAssertTrue(store.markQuickCompletion(taskID: task.id))
@@ -278,7 +278,7 @@ final class CollectionLedgerTests: XCTestCase {
         XCTAssertEqual((collections["quickCompletions"] as? [Any])?.count, 1)
         XCTAssertEqual((collections["stickerAwards"] as? [Any])?.count, 1)
         XCTAssertTrue(store.prepareCloudHousehold("cloud-household")); XCTAssertTrue(store.availableCollectionSetIDs.isEmpty)
-        store.replaceHousehold(tasks: [], sessions: [], settings: nil)
+        store.replaceHousehold(tasks: [], sessions: [], sharedSettings: nil)
         XCTAssertTrue(store.quickCompletions.isEmpty); XCTAssertTrue(store.stickerAwards.isEmpty); XCTAssertTrue(store.rewardEvents.isEmpty)
         XCTAssertEqual(store.collectionPreferences.selectedSetID, "garden-party"); XCTAssertTrue(store.collectionPreferences.soundEnabled)
         XCTAssertEqual(store.installationID, "A")
@@ -287,7 +287,7 @@ final class CollectionLedgerTests: XCTestCase {
         let file = url(); defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
         let store = PartyStore(fileURL: file, installationID: "A")
         let large = PartySession(id: UUID(), size: .big, targetSeconds: 1800, elapsedSeconds: 60000, work: [], endedAt: date)
-        store.merge(tasks: [], sessions: [large], settings: nil)
+        store.merge(tasks: [], sessions: [large], sharedSettings: nil)
         XCTAssertEqual(store.showcaseUnlocks.count, 4)
         let remote = ShowcaseUnlock(id: "showcase-250", unlockedAt: date)
         XCTAssertTrue(store.mergeCollections(quick: [], events: [], awards: [], showcases: [remote, remote]))
@@ -494,7 +494,7 @@ final class CollectionBatchPlannerTests: XCTestCase {
         XCTAssertNotNil(store.active)
         var callbacks = 0; store.onLocalChange = { callbacks += 1 }
         let (task, quick, event, award, showcase, ledger) = incoming()
-        XCTAssertTrue(store.replaceHousehold(tasks: [task], sessions: [], settings: PartySettings(), quickCompletions: [quick], rewardEvents: [event], stickerAwards: [award], showcaseUnlocks: [showcase], ledger: ledger, householdKey: "new-household"))
+        XCTAssertTrue(store.replaceHousehold(tasks: [task], sessions: [], sharedSettings: HouseholdSharedSettings(), quickCompletions: [quick], rewardEvents: [event], stickerAwards: [award], showcaseUnlocks: [showcase], ledger: ledger, householdKey: "new-household"))
         XCTAssertEqual(callbacks, 0)
         XCTAssertEqual(store.tasks, [task]); XCTAssertTrue(store.sessions.isEmpty)
         XCTAssertEqual(store.quickCompletions, [quick]); XCTAssertEqual(store.rewardEvents, [event])
@@ -522,7 +522,7 @@ final class CollectionBatchPlannerTests: XCTestCase {
         let oldSummary = store.lastSummary, oldReveal = store.lastStickerAward, oldSettings = store.settings
         try FileManager.default.removeItem(at: folder); try Data("blocked".utf8).write(to: folder)
         let (task, quick, event, award, showcase, ledger) = incoming()
-        XCTAssertFalse(store.replaceHousehold(tasks: [task], sessions: [], settings: nil, quickCompletions: [quick], rewardEvents: [event], stickerAwards: [award], showcaseUnlocks: [showcase], ledger: ledger, householdKey: "new-household"))
+        XCTAssertFalse(store.replaceHousehold(tasks: [task], sessions: [], sharedSettings: nil, quickCompletions: [quick], rewardEvents: [event], stickerAwards: [award], showcaseUnlocks: [showcase], ledger: ledger, householdKey: "new-household"))
         XCTAssertNotNil(store.notice); XCTAssertEqual(store.tasks, oldTasks); XCTAssertEqual(store.sessions, oldSessions)
         XCTAssertEqual(store.collections, oldCollections); XCTAssertEqual(store.active, oldActive)
         XCTAssertEqual(store.lastSummary, oldSummary); XCTAssertEqual(store.lastStickerAward, oldReveal)

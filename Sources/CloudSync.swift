@@ -290,19 +290,21 @@ import UIKit
         let support = try decodeSupport(records)
         let incoming = try decodeCollectionRecords(records)
         let groups = try decodeGroups(records)
+        let sharedSettings = decodeSharedSettings(records)
         let divergent = store.groupState.divergentGroups(from: groups)
         // A second client can win a slot before trial promotion. Retain the
         // divergent trial on disk, then use only the confirmed cloud lineage.
         if !divergent.isEmpty { try backupTrial(store) }
         guard store.mergeRemoteHousehold(tasks: tasks, sessions: sessions, quick: incoming.quick, events: incoming.events,
-            awards: incoming.awards, showcases: incoming.showcases, timingExclusions: support.exclusions, guestResetRoutine: support.routine, groups: groups, replacingGroupIDs: divergent, cycleSkips: support.skips, capturedIdeas: support.ideas) else { throw SyncFailure.localSave }
+            awards: incoming.awards, showcases: incoming.showcases, timingExclusions: support.exclusions, guestResetRoutine: support.routine, sharedSettings: sharedSettings, groups: groups, replacingGroupIDs: divergent, cycleSkips: support.skips, capturedIdeas: support.ideas) else { throw SyncFailure.localSave }
     }
     private func replace(from records: [CKRecord], store: PartyStore, householdKey: String) throws {
         // Decode and validate *all* record families before changing any store field.
         let (tasks, sessions) = try decode(records)
         let incoming = try decodeCollectionRecords(records)
         let support = try decodeSupport(records)
-        guard store.replaceHousehold(tasks: tasks, sessions: sessions, settings: nil,
+        let sharedSettings = decodeSharedSettings(records)
+        guard store.replaceHousehold(tasks: tasks, sessions: sessions, sharedSettings: sharedSettings,
             quickCompletions: incoming.quick, rewardEvents: incoming.events,
             stickerAwards: incoming.awards, showcaseUnlocks: incoming.showcases,
             ledger: incoming.ledger, householdKey: householdKey,
@@ -317,8 +319,44 @@ import UIKit
         guard routines.count <= 1, routines.allSatisfy({ $0.id == "guest-reset" && $0.items.count <= 30 && [2,5,10,15,20,25,30].contains($0.budgetMinutes) }) else { throw SyncFailure.invalidRecord }
         return (exclusions, routines.first, skips, ideas)
     }
+    /// Missing, malformed, legacy and unknown-version records are ignored so
+    /// old households and clients keep their current default/local choice.
+    private func decodeSharedSettings(_ records: [CKRecord]) -> HouseholdSharedSettings? {
+        Self.decodeSharedSettingRecord(records.first(where: { $0.recordType == "CPHouseholdSetting" && $0.recordID.recordName == "household-setting" }))
+    }
+    static func decodeSharedSettingRecord(_ record: CKRecord?) -> HouseholdSharedSettings? {
+        guard let record, record.recordType == "CPHouseholdSetting", record.recordID.recordName == "household-setting",
+              let data = record["payload"] as? Data,
+              let value = try? JSONDecoder().decode(HouseholdSharedSettings.self, from: data),
+              value.version == 1, value.validWrapUpStyle != nil else { return nil }
+        return value
+    }
     private func syncSupport(_ c: Context, store: PartyStore, records: [String: CKRecord]) async throws {
         let db = database(c)
+        let sharedName = "household-setting"
+        let shared = store.sharedSettings
+        if shared.updatedAt > Date(timeIntervalSince1970: 0),
+           let remote = decodeSharedSettings(records.filter { $0.key == sharedName }.map(\.value)),
+           remote.updatedAt >= shared.updatedAt {
+            // The fetch merge already applied a strictly newer remote value.
+        } else if shared.updatedAt > Date(timeIntervalSince1970: 0) {
+            try checkConnection(c)
+            let record = records[sharedName] ?? CKRecord(recordType: "CPHouseholdSetting", recordID: .init(recordName: sharedName, zoneID: c.zoneID))
+            record["payload"] = try payload(shared); record["modifiedAt"] = shared.updatedAt as CKRecordValue
+            do { _ = try await db.save(record) }
+            catch let error as CKError where error.code == .serverRecordChanged {
+                guard let server = error.userInfo[CKRecordChangedErrorServerRecordKey] as? CKRecord else { throw error }
+                if let data = server["payload"] as? Data,
+                   let remote = try? JSONDecoder().decode(HouseholdSharedSettings.self, from: data),
+                   remote.version == 1, remote.validWrapUpStyle != nil, remote.updatedAt > shared.updatedAt {
+                    store.merge(tasks: [], sessions: [], sharedSettings: remote)
+                } else {
+                    server["payload"] = record["payload"]; server["modifiedAt"] = record["modifiedAt"]
+                    _ = try await db.save(server)
+                }
+            }
+            try checkConnection(c)
+        }
         for event in store.timingExclusions {
             try checkConnection(c)
             let name = "estimate-" + event.id.uuidString
@@ -353,7 +391,7 @@ import UIKit
                     if let server = error.userInfo[CKRecordChangedErrorServerRecordKey] as? CKRecord,
                        let serverData = server["payload"] as? Data,
                        let serverIdea = try? JSONDecoder().decode(CapturedIdea.self, from: serverData) {
-                        store.merge(tasks: [], sessions: [], settings: nil, capturedIdeas: [serverIdea])
+                        store.merge(tasks: [], sessions: [], sharedSettings: nil, capturedIdeas: [serverIdea])
                     }
                 }
                 try checkConnection(c)
@@ -380,7 +418,7 @@ import UIKit
                   let data = server["payload"] as? Data else { throw error }
             let remote = try JSONDecoder().decode(GuestResetRoutine.self, from: data)
             try checkConnection(c)
-            if remote.supersedes(routine) { store.merge(tasks: [], sessions: [], settings: nil, guestResetRoutine: remote) }
+            if remote.supersedes(routine) { store.merge(tasks: [], sessions: [], sharedSettings: nil, guestResetRoutine: remote) }
             else { server["payload"] = record["payload"]; server["modifiedAt"] = record["modifiedAt"]; _ = try await db.save(server) }
         }
         try checkConnection(c)
@@ -393,7 +431,7 @@ import UIKit
             guard let c = context else { throw SyncFailure.fenced }; try checkConnection(c)
             guard let localTask = try decodeTask(record), let remoteTask = try decodeTask(server) else { throw SyncFailure.invalidRecord }
             if !taskWins(localTask, over: remoteTask) {
-                store.merge(tasks: [remoteTask], sessions: [], settings: nil)
+                store.merge(tasks: [remoteTask], sessions: [], sharedSettings: nil)
                 if store.notice != nil { throw SyncFailure.localSave }
                 return server
             }

@@ -240,7 +240,7 @@ final class PartyStoreTests: XCTestCase {
         let timing = TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: 180, finishedAt: date)
         let original = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 180, work: [timing], endedAt: date)
         let store = PartyStore(fileURL: url, now: { date })
-        store.merge(tasks: [task], sessions: [original], settings: nil)
+        store.merge(tasks: [task], sessions: [original], sharedSettings: nil)
         let points = store.points
         store.undoCompletion(timingID: timing.id); store.undoCompletion(timingID: timing.id)
         XCTAssertEqual(store.sessions.count, 2); XCTAssertEqual(store.points, points)
@@ -249,11 +249,11 @@ final class PartyStoreTests: XCTestCase {
         XCTAssertNil(store.schedule(task).lastCompletedAt)
         XCTAssertEqual(store.historySessions.count, 1); XCTAssertFalse(store.historySessions[0].work[0].completed)
         let restored = PartyStore(fileURL: url, now: { date })
-        restored.merge(tasks: [task], sessions: [original], settings: nil)
+        restored.merge(tasks: [task], sessions: [original], sharedSettings: nil)
         XCTAssertEqual(restored.statistics(task, scope: .full).count, 0)
         let otherURL = temporaryURL(); defer { try? FileManager.default.removeItem(at: otherURL.deletingLastPathComponent()) }
         let other = PartyStore(fileURL: otherURL, now: { date })
-        other.merge(tasks: [task], sessions: Array(store.sessions.reversed()), settings: nil)
+        other.merge(tasks: [task], sessions: Array(store.sessions.reversed()), sharedSettings: nil)
         XCTAssertEqual(other.statistics(task, scope: .full).count, 0); XCTAssertEqual(other.points, points)
         let encoded = try JSONEncoder().encode(original)
         var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
@@ -267,7 +267,7 @@ final class PartyStoreTests: XCTestCase {
         let task = HouseholdTask(id: "undo-failure", name: "Table")
         let timing = TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: 60, finishedAt: Date())
         let session = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60, work: [timing], endedAt: Date())
-        store.merge(tasks: [task], sessions: [session], settings: nil)
+        store.merge(tasks: [task], sessions: [session], sharedSettings: nil)
         try FileManager.default.removeItem(at: parent); try Data("blocked".utf8).write(to: parent)
         store.undoCompletion(timingID: timing.id)
         XCTAssertNotNil(store.notice); XCTAssertEqual(store.sessions.count, 1)
@@ -281,10 +281,10 @@ final class PartyStoreTests: XCTestCase {
             PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: seconds, work: [TaskTiming(taskID: task.id, scope: .full, title: task.name, completed: true, durationSeconds: seconds, finishedAt: Date())], endedAt: Date())
         }
         let firstDevice = session(60), secondDevice = session(180)
-        store.merge(tasks: [task], sessions: [firstDevice], settings: nil)
+        store.merge(tasks: [task], sessions: [firstDevice], sharedSettings: nil)
         XCTAssertEqual(store.statistics(task, scope: .full).averageSeconds, 60)
-        store.merge(tasks: [], sessions: [secondDevice], settings: nil)
-        store.merge(tasks: [], sessions: [firstDevice, secondDevice], settings: nil)
+        store.merge(tasks: [], sessions: [secondDevice], sharedSettings: nil)
+        store.merge(tasks: [], sessions: [firstDevice, secondDevice], sharedSettings: nil)
         let restored = PartyStore(fileURL: url)
         XCTAssertEqual(restored.statistics(task, scope: .full).count, 2)
         XCTAssertEqual(restored.statistics(task, scope: .full).averageSeconds, 120)
@@ -296,8 +296,8 @@ final class PartyStoreTests: XCTestCase {
         var tombstone = earlier; tombstone.updatedAt = Date(timeIntervalSince1970: 2); tombstone.isDeleted = true
         let session = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60, work: [], endedAt: Date())
         var callbackCount = 0; store.onLocalChange = { callbackCount += 1 }
-        store.merge(tasks: [tombstone, earlier], sessions: [session, session], settings: nil)
-        store.merge(tasks: [earlier], sessions: [session], settings: nil)
+        store.merge(tasks: [tombstone, earlier], sessions: [session, session], sharedSettings: nil)
+        store.merge(tasks: [earlier], sessions: [session], sharedSettings: nil)
         XCTAssertTrue(store.tasks.first { $0.id == "test" }!.isDeleted)
         XCTAssertEqual(store.sessions.count, 1); XCTAssertEqual(store.points, session.pointsEarned); XCTAssertEqual(callbackCount, 0)
     }
@@ -335,7 +335,7 @@ final class PartyStoreTests: XCTestCase {
         store.upsert(HouseholdTask(id: "local", name: "Local"))
         store.start(store.plan(size: .small, minutes: 5, mix: false, preferredID: "local")); store.finish()
         XCTAssertFalse(store.sessions.isEmpty)
-        store.replaceHousehold(tasks: [], sessions: [], settings: PartySettings())
+        store.replaceHousehold(tasks: [], sessions: [], sharedSettings: HouseholdSharedSettings())
         XCTAssertTrue(store.tasks.isEmpty); XCTAssertTrue(store.sessions.isEmpty); XCTAssertNil(store.active); XCTAssertEqual(store.settings.audio, "Quiet")
     }
     func testFinishedSessionFreezesDurationFreePoints() {
@@ -363,7 +363,7 @@ final class PartyStoreTests: XCTestCase {
         let timingA = TaskTiming(taskID: "a", scope: .full, title: "A", completed: true, durationSeconds: 300, finishedAt: date)
         let timingB = TaskTiming(taskID: "b", scope: .bite, title: "B", completed: false, durationSeconds: 61, finishedAt: date)
         // Legacy totals: ceil(600/60)*2 + 5 = 25 and ceil(61/60)*2 + 5 = 9.
-        store.merge(tasks: [], sessions: [legacy(elapsed: 600, work: [timingA]), legacy(elapsed: 61, work: [timingA, timingB])], settings: nil)
+        store.merge(tasks: [], sessions: [legacy(elapsed: 600, work: [timingA]), legacy(elapsed: 61, work: [timingA, timingB])], sharedSettings: nil)
         XCTAssertEqual(store.points, 25 + 9)
         XCTAssertEqual(PartyStore(fileURL: url, now: { date }).points, 34)
     }
@@ -381,7 +381,7 @@ final class PartyStoreTests: XCTestCase {
         let url = temporaryURL(); defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let date = Date(timeIntervalSince1970: 5000)
         let store = PartyStore(fileURL: url, now: { date })
-        store.replaceHousehold(tasks: [], sessions: [], settings: PartySettings())
+        store.replaceHousehold(tasks: [], sessions: [], sharedSettings: HouseholdSharedSettings())
         XCTAssertFalse(store.quickStartFirstParty())
         XCTAssertNil(store.active)
     }
@@ -424,7 +424,7 @@ final class PartyStoreTests: XCTestCase {
         store.upsert(recurring)
         let done = PartySession(id: UUID(), size: .small, targetSeconds: 300, elapsedSeconds: 60,
             work: [TaskTiming(taskID: "weekly", scope: .full, title: "Weekly thing", completed: true, durationSeconds: 60, finishedAt: date)], endedAt: date)
-        store.merge(tasks: [], sessions: [done], settings: nil)
+        store.merge(tasks: [], sessions: [done], sharedSettings: nil)
         let stored = store.tasks.first { $0.id == "weekly" }!
         XCTAssertEqual(store.schedule(stored).nextSuggestedAt, date.addingTimeInterval(7 * 86400))
         store.skipCycle(taskID: "weekly")
@@ -440,7 +440,7 @@ final class PartyStoreTests: XCTestCase {
         store.skipCycle(taskID: "weekly")
         XCTAssertEqual(PartyStore(fileURL: url, now: { date }).cycleSkips.count, store.cycleSkips.count)
         let other = CycleSkip(taskID: "weekly", skippedAt: date, resumeAfter: date.addingTimeInterval(30 * 86400))
-        store.merge(tasks: [], sessions: [], settings: nil, cycleSkips: [other])
+        store.merge(tasks: [], sessions: [], sharedSettings: nil, cycleSkips: [other])
         XCTAssertTrue(store.cycleSkips.contains(other))
     }
     func testCaptureConvertAndDismissIdeas() {
@@ -468,7 +468,7 @@ final class PartyStoreTests: XCTestCase {
         XCTAssertEqual(store.capturedIdeas.count, 2) // dismissal is a flag, not a delete
         // Two devices capturing concurrently: the merge keeps both notes.
         let remote = CapturedIdea(title: "From the other phone", createdAt: date)
-        store.merge(tasks: [], sessions: [], settings: nil, capturedIdeas: [remote])
+        store.merge(tasks: [], sessions: [], sharedSettings: nil, capturedIdeas: [remote])
         XCTAssertEqual(store.openIdeas.map(\.title), ["From the other phone"])
         XCTAssertEqual(PartyStore(fileURL: url, now: { date }).capturedIdeas.count, 3)
     }

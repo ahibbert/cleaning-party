@@ -22,6 +22,9 @@ finished party can be re-run in one tap.
 - **Done together card** — at the end of a run, a summary card tallies each
   member's completed tasks, in completion order, with total elapsed time,
   ready to share.
+- **Household wrap-up style** — connected household members share the Done
+  together presentation choice; sound and reminder settings stay on each
+  device.
 - **Household sharing via CloudKit** — parties sync between household
   members' devices using iCloud; sharing is optional and the app works fully
   solo.

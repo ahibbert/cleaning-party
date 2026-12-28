@@ -104,6 +104,32 @@ enum WrapUpStyle: String, Codable, CaseIterable {
     }
 }
 
+/// The only preference shared by a household. Keep device-local audio and
+/// reminder choices out of this payload by construction.
+struct HouseholdSharedSettings: Codable, Equatable, Sendable {
+    var version: Int = 1
+    var updatedAt: Date = Date(timeIntervalSince1970: 0)
+    var wrapUpStyle: String? = WrapUpStyle.attributed.rawValue
+
+    var validWrapUpStyle: WrapUpStyle? {
+        guard let wrapUpStyle, !wrapUpStyle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return WrapUpStyle(rawValue: wrapUpStyle)
+    }
+
+    init(version: Int = 1, updatedAt: Date = Date(timeIntervalSince1970: 0), wrapUpStyle: String? = WrapUpStyle.attributed.rawValue) {
+        self.version = version
+        self.updatedAt = updatedAt
+        self.wrapUpStyle = wrapUpStyle
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        version = try values.decodeIfPresent(Int.self, forKey: .version) ?? 0
+        updatedAt = try values.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
+        wrapUpStyle = try values.decodeIfPresent(String.self, forKey: .wrapUpStyle)
+    }
+}
+
 struct PartySettings: Codable, Equatable, Sendable {
     var id: String = "household-settings"
     var updatedAt: Date = Date(timeIntervalSince1970: 0)

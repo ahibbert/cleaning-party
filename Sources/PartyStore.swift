@@ -19,6 +19,7 @@ final class PartyStore: ObservableObject {
     @Published private(set) var tasks: [HouseholdTask]
     @Published private(set) var sessions: [PartySession] = []
     @Published private(set) var settings = PartySettings()
+    private(set) var sharedSettings = HouseholdSharedSettings()
     @Published private(set) var active: ActiveParty?
     @Published private(set) var notice: String?
     @Published private(set) var savedHouseholdUnreadable = false
@@ -70,6 +71,7 @@ final class PartyStore: ObservableObject {
         var tasks: [HouseholdTask]
         var sessions: [PartySession]
         var settings: PartySettings
+        var sharedSettings: HouseholdSharedSettings
         var active: ActiveParty?
         var collections: CollectionState
         var timingExclusions: [TimingEstimateExclusion]
@@ -84,12 +86,12 @@ final class PartyStore: ObservableObject {
         var watchCommandReceipts: [WatchCommandReceipt]
 
         private enum CodingKeys: String, CodingKey {
-            case version, widgetActionEpoch, tasks, sessions, settings, active, collections
+            case version, widgetActionEpoch, tasks, sessions, settings, sharedSettings, active, collections
             case timingExclusions, cycleSkips, capturedIdeas, guestResetRoutine, groupState, localPlanningOverrides
             case planning, watchGeneration, watchRevision, watchCommandReceipts
         }
 
-        init(widgetActionEpoch: UUID?, tasks: [HouseholdTask], sessions: [PartySession], settings: PartySettings,
+        init(widgetActionEpoch: UUID?, tasks: [HouseholdTask], sessions: [PartySession], settings: PartySettings, sharedSettings: HouseholdSharedSettings,
              active: ActiveParty?, collections: CollectionState, timingExclusions: [TimingEstimateExclusion],
              cycleSkips: [CycleSkip] = [], capturedIdeas: [CapturedIdea] = [],
              guestResetRoutine: GuestResetRoutine, groupState: GroupState, localPlanningOverrides: [String: Int], planning: PartyPlanningState,
@@ -99,6 +101,7 @@ final class PartyStore: ObservableObject {
             self.tasks = tasks
             self.sessions = sessions
             self.settings = settings
+            self.sharedSettings = sharedSettings
             self.active = active
             self.collections = collections
             self.timingExclusions = timingExclusions
@@ -120,6 +123,8 @@ final class PartyStore: ObservableObject {
             tasks = try values.decode([HouseholdTask].self, forKey: .tasks)
             sessions = try values.decode([PartySession].self, forKey: .sessions)
             settings = try values.decode(PartySettings.self, forKey: .settings)
+            sharedSettings = try values.decodeIfPresent(HouseholdSharedSettings.self, forKey: .sharedSettings)
+                ?? HouseholdSharedSettings(updatedAt: settings.updatedAt, wrapUpStyle: settings.wrapUpStyle ?? WrapUpStyle.attributed.rawValue)
             active = try values.decodeIfPresent(ActiveParty.self, forKey: .active)
             collections = try values.decode(CollectionState.self, forKey: .collections)
             timingExclusions = try values.decodeIfPresent([TimingEstimateExclusion].self, forKey: .timingExclusions) ?? []
@@ -147,7 +152,7 @@ final class PartyStore: ObservableObject {
                 originalBytes = bytes
                 let saved = try JSONDecoder().decode(Snapshot.self, from: bytes)
                 guard saved.version == 3 || saved.version == 4 else { throw CocoaError(.coderReadCorrupt) }
-                tasks = saved.tasks; sessions = saved.sessions; settings = saved.settings; active = saved.active; collections = saved.collections; timingExclusions = saved.timingExclusions; cycleSkips = saved.cycleSkips; capturedIdeas = saved.capturedIdeas; guestResetRoutine = saved.guestResetRoutine; localPlanningOverrides = saved.localPlanningOverrides
+                tasks = saved.tasks; sessions = saved.sessions; settings = saved.settings; sharedSettings = saved.sharedSettings; active = saved.active; collections = saved.collections; timingExclusions = saved.timingExclusions; cycleSkips = saved.cycleSkips; capturedIdeas = saved.capturedIdeas; guestResetRoutine = saved.guestResetRoutine; localPlanningOverrides = saved.localPlanningOverrides
                 groupState = saved.groupState
                 planning = saved.version == 3 ? PartyPlanningState.loadDefaults() : saved.planning
                 watchGeneration = saved.watchGeneration; watchRevision = saved.watchRevision; watchCommandReceipts = saved.watchCommandReceipts
@@ -189,7 +194,7 @@ final class PartyStore: ObservableObject {
         return id
     }
     private func snapshot() -> Snapshot {
-        Snapshot(widgetActionEpoch: widgetActionEpoch, tasks: tasks, sessions: sessions, settings: settings,
+        Snapshot(widgetActionEpoch: widgetActionEpoch, tasks: tasks, sessions: sessions, settings: settings, sharedSettings: sharedSettings,
                  active: active, collections: collections, timingExclusions: timingExclusions,
                  cycleSkips: cycleSkips, capturedIdeas: capturedIdeas,
                  guestResetRoutine: guestResetRoutine, groupState: groupState, localPlanningOverrides: localPlanningOverrides,
@@ -387,7 +392,7 @@ final class PartyStore: ObservableObject {
             widgetActionEpoch = previousWidgetEpoch
             watchRevision = previousWatchRevision
             if let previous = lastSaved {
-                tasks = previous.tasks; sessions = previous.sessions; settings = previous.settings; active = previous.active
+                tasks = previous.tasks; sessions = previous.sessions; settings = previous.settings; sharedSettings = previous.sharedSettings; active = previous.active
                 collections = previous.collections; timingExclusions = previous.timingExclusions
                 cycleSkips = previous.cycleSkips; capturedIdeas = previous.capturedIdeas
                 groupState = previous.groupState
@@ -421,7 +426,17 @@ final class PartyStore: ObservableObject {
         save()
     }
     func delete(_ task: HouseholdTask) { guard !lifecycleMutationBlocked else { return }; var deleted = task; deleted.isDeleted = true; upsert(deleted) }
-    func updateSettings(_ value: PartySettings) { guard !lifecycleMutationBlocked else { return }; guard !persistenceBlocked else { return }; settings = value; settings.updatedAt = now(); save() }
+    func updateSettings(_ value: PartySettings) {
+        guard !lifecycleMutationBlocked, !persistenceBlocked else { return }
+        let styleChanged = value.wrapUpStyle != settings.wrapUpStyle
+        settings = value
+        settings.updatedAt = now()
+        if styleChanged {
+            sharedSettings = HouseholdSharedSettings(updatedAt: settings.updatedAt,
+                wrapUpStyle: value.wrapUpStyle ?? WrapUpStyle.attributed.rawValue)
+        }
+        save()
+    }
     var canCustomizeStarterTasks: Bool {
         !lifecycleMutationBlocked && !persistenceBlocked && active == nil && collections.cloudHousehold == nil &&
             sessions.isEmpty && quickCompletions.isEmpty && tasks == SeedTasks.all
@@ -520,14 +535,13 @@ final class PartyStore: ObservableObject {
         if collections.cloudHousehold == nil && !collections.reservationsPaused { collections.ledger.allocate(installationID: installationID, selectedSetID: collectionPreferences.selectedSetID) }
         save()
     }
-    func merge(tasks incomingTasks: [HouseholdTask], sessions incomingSessions: [PartySession], settings incomingSettings: PartySettings?, timingExclusions incomingExclusions: [TimingEstimateExclusion] = [], guestResetRoutine incomingRoutine: GuestResetRoutine? = nil, cycleSkips incomingSkips: [CycleSkip] = [], capturedIdeas incomingIdeas: [CapturedIdea] = []) {
+    func merge(tasks incomingTasks: [HouseholdTask], sessions incomingSessions: [PartySession], sharedSettings incomingSharedSettings: HouseholdSharedSettings?, timingExclusions incomingExclusions: [TimingEstimateExclusion] = [], guestResetRoutine incomingRoutine: GuestResetRoutine? = nil, cycleSkips incomingSkips: [CycleSkip] = [], capturedIdeas incomingIdeas: [CapturedIdea] = []) {
         guard !persistenceBlocked else { return }
         for task in incomingTasks {
             if let index = tasks.firstIndex(where: { $0.id == task.id }) { if task.updatedAt > tasks[index].updatedAt || (task.updatedAt == tasks[index].updatedAt && Self.stableOrder(task, after: tasks[index])) { tasks[index] = task } } else { tasks.append(task) }
         }
         let known = Set(sessions.map(\.id)); sessions.append(contentsOf: incomingSessions.filter { !known.contains($0.id) }.reduce(into: [PartySession]()) { result, session in if !result.contains(where: { $0.id == session.id }) { result.append(session) } })
-        // Audio and reminder preferences belong to this device, never to a partner's device.
-        _ = incomingSettings
+        applySharedSettings(incomingSharedSettings)
         var exclusionIDs = Set(timingExclusions.map(\.id))
         timingExclusions += incomingExclusions.filter { exclusionIDs.insert($0.id).inserted }
         var skipIDs = Set(cycleSkips.map(\.id))
@@ -543,7 +557,7 @@ final class PartyStore: ObservableObject {
     }
     /// Caller decodes every incoming record and retains a backup before invoking
     /// this replacement. All shared state and the new connection key commit once.
-    @discardableResult func replaceHousehold(tasks: [HouseholdTask], sessions: [PartySession], settings: PartySettings?, quickCompletions: [QuickCompletion] = [], rewardEvents: [RewardEvent] = [], stickerAwards: [StickerAward] = [], showcaseUnlocks: [ShowcaseUnlock] = [], ledger: CollectionLedger? = nil, householdKey: String? = nil, timingExclusions: [TimingEstimateExclusion] = [], guestResetRoutine: GuestResetRoutine = GuestResetRoutine(), groups: GroupState = GroupState(), cycleSkips: [CycleSkip] = [], capturedIdeas: [CapturedIdea] = []) -> Bool {
+    @discardableResult func replaceHousehold(tasks: [HouseholdTask], sessions: [PartySession], sharedSettings incomingSharedSettings: HouseholdSharedSettings? = nil, quickCompletions: [QuickCompletion] = [], rewardEvents: [RewardEvent] = [], stickerAwards: [StickerAward] = [], showcaseUnlocks: [ShowcaseUnlock] = [], ledger: CollectionLedger? = nil, householdKey: String? = nil, timingExclusions: [TimingEstimateExclusion] = [], guestResetRoutine: GuestResetRoutine = GuestResetRoutine(), groups: GroupState = GroupState(), cycleSkips: [CycleSkip] = [], capturedIdeas: [CapturedIdea] = []) -> Bool {
         guard groups.valid, !persistenceBlocked else { return false }
         func unique<T: Identifiable>(_ values: [T]) -> [T] where T.ID: Hashable {
             var known: Set<T.ID> = []; return values.filter { known.insert($0.id).inserted }
@@ -567,7 +581,7 @@ final class PartyStore: ObservableObject {
         self.tasks = unique(tasks); self.sessions = replacementSessions; collections = replacement
         self.timingExclusions = unique(timingExclusions); self.cycleSkips = unique(cycleSkips); self.capturedIdeas = unique(capturedIdeas); self.guestResetRoutine = guestResetRoutine; localPlanningOverrides = [:]
         active = nil; lastSummary = nil; lastStickerAward = nil
-        _ = settings // Audio/reminder choices remain on this device.
+        applySharedSettings(incomingSharedSettings)
         return save(local: false, forceWidgetActionInvalidation: true)
     }
 
@@ -853,7 +867,7 @@ final class PartyStore: ObservableObject {
         return right.lexicographicallyPrecedes(left)
     }
     /// All decoded remote families commit through one atomic snapshot write.
-    @discardableResult func mergeRemoteHousehold(tasks: [HouseholdTask], sessions: [PartySession], quick: [QuickCompletion], events: [RewardEvent], awards: [StickerAward], showcases: [ShowcaseUnlock], timingExclusions: [TimingEstimateExclusion], guestResetRoutine: GuestResetRoutine?, ledger: CollectionLedger? = nil, groups: GroupState? = nil, replacingGroupIDs: Set<UUID> = [], cycleSkips: [CycleSkip] = [], capturedIdeas: [CapturedIdea] = []) -> Bool {
+    @discardableResult func mergeRemoteHousehold(tasks: [HouseholdTask], sessions: [PartySession], quick: [QuickCompletion], events: [RewardEvent], awards: [StickerAward], showcases: [ShowcaseUnlock], timingExclusions: [TimingEstimateExclusion], guestResetRoutine: GuestResetRoutine?, sharedSettings: HouseholdSharedSettings? = nil, ledger: CollectionLedger? = nil, groups: GroupState? = nil, replacingGroupIDs: Set<UUID> = [], cycleSkips: [CycleSkip] = [], capturedIdeas: [CapturedIdea] = []) -> Bool {
         guard groups?.valid != false, !persistenceBlocked else { return false }
         guard tasks.allSatisfy({ !$0.id.isEmpty && !$0.name.isEmpty && (1...240).contains($0.estimateMinutes) && (1...5).contains($0.biteEstimateMinutes) }),
               sessions.allSatisfy({ $0.elapsedSeconds.isFinite && $0.elapsedSeconds >= 0 && $0.work.allSatisfy { $0.durationSeconds.isFinite && $0.durationSeconds >= 0 } }),
@@ -868,10 +882,18 @@ final class PartyStore: ObservableObject {
             if groupState != combined { groupState = combined }
         }
         stagingRemoteMerge = true
-        merge(tasks: tasks, sessions: sessions, settings: nil, timingExclusions: timingExclusions, guestResetRoutine: guestResetRoutine, cycleSkips: cycleSkips, capturedIdeas: capturedIdeas)
+        merge(tasks: tasks, sessions: sessions, sharedSettings: sharedSettings, timingExclusions: timingExclusions, guestResetRoutine: guestResetRoutine, cycleSkips: cycleSkips, capturedIdeas: capturedIdeas)
         _ = mergeCollections(quick: quick, events: events, awards: awards, showcases: showcases, ledger: ledger)
         stagingRemoteMerge = false
         return save(local: false)
+    }
+
+    private func applySharedSettings(_ incoming: HouseholdSharedSettings?) {
+        guard let incoming, incoming.version == 1,
+              let style = incoming.validWrapUpStyle,
+              incoming.updatedAt > sharedSettings.updatedAt else { return }
+        sharedSettings = incoming
+        settings.wrapUpStyle = style.rawValue
     }
 
 }

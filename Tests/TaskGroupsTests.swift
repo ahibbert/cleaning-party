@@ -126,7 +126,7 @@ final class TaskGroupsTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
         let a = make(), run = try start(a)
         let b = make("b")
-        XCTAssertTrue(b.replaceHousehold(tasks: a.tasks, sessions: [], settings: nil, householdKey: "owner/zone", groups: a.groupState))
+        XCTAssertTrue(b.replaceHousehold(tasks: a.tasks, sessions: [], sharedSettings: nil, householdKey: "owner/zone", groups: a.groupState))
         XCTAssertEqual(b.groupState.parties.first, run)
         XCTAssertThrowsError(try b.performLocalGroup(.join(partyID: run.id), name: "Bec"))
         let data = try b.portableExportData()

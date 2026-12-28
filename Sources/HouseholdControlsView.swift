@@ -120,7 +120,7 @@ struct WrapUpStyleSection: View {
                 })) {
                 ForEach(WrapUpStyle.allCases, id: \.rawValue) { Text($0.title).tag($0) }
             }
-            Text("How a finished group party is remembered. Names and tasks in the order they happened is the house default — never a ranking.").font(.caption)
+            Text("This choice applies to the whole household. Sound and reminder choices stay on each device. Names and tasks follow the order they happened — never a ranking.").font(.caption)
         } header: { Text("Done together") }
     }
 }
