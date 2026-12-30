@@ -16,7 +16,7 @@ struct TaskGroupsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                PartyHeading(eyebrow: "A little together", title: "Task groups", subtitle: "Save a collection, then start a fresh shared party whenever it suits you.")
+                PartyHeading(eyebrow: "A little together", title: "Task groups", subtitle: "Save a task group, then start a fresh shared party whenever it suits you.")
                 memberNameCard
                 if !cloud.connected {
                     Label("Parties stay on this device until you connect a household in Settings.", systemImage: "iphone")

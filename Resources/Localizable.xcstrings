@@ -1,0 +1,3328 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Timer display": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer display"
+          }
+        }
+      }
+    },
+    "Quiet reward acknowledgement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet reward acknowledgement"
+          }
+        }
+      }
+    },
+    "Hide party points": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide party points"
+          }
+        }
+      }
+    },
+    "Reduce motion in the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduce motion in the app"
+          }
+        }
+      }
+    },
+    "Reminder sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder sound"
+          }
+        }
+      }
+    },
+    "These choices save automatically on this device. Quiet rewards still save every earned sticker and point. Hiding points keeps them counting quietly underneath. System Reduce Motion is always respected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These choices save automatically on this device. Quiet rewards still save every earned sticker and point. Hiding points keeps them counting quietly underneath. System Reduce Motion is always respected."
+          }
+        }
+      }
+    },
+    "Your pace and senses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pace and senses"
+          }
+        }
+      }
+    },
+    "Party audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party audio"
+          }
+        }
+      }
+    },
+    "Your audio choices save as you change them. A valid http or https link opens in its app or browser.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your audio choices save as you change them. A valid http or https link opens in its app or browser."
+          }
+        }
+      }
+    },
+    "Optional reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional reminders"
+          }
+        }
+      }
+    },
+    "A local notification after a quiet spell. Completing a party schedules the next nudge. No partner activity notifications.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A local notification after a quiet spell. Completing a party schedules the next nudge. No partner activity notifications."
+          }
+        }
+      }
+    },
+    "Set the mood": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the mood"
+          }
+        }
+      }
+    },
+    "Playlist or podcast link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist or podcast link"
+          }
+        }
+      }
+    },
+    "A gentle reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gentle reminder"
+          }
+        }
+      }
+    },
+    "YOUR ALBUMS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR ALBUMS"
+          }
+        }
+      }
+    },
+    "\\(set.stickers.filter { owned.contains($0.id) }.count) of 8 collected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(set.stickers.filter { owned.contains($0.id) }.count) of 8 collected"
+          }
+        }
+      }
+    },
+    "Collecting with your next party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collecting with your next party"
+          }
+        }
+      }
+    },
+    "Your party history →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your party history →"
+          }
+        }
+      }
+    },
+    "Keep my envelope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep my envelope"
+          }
+        }
+      }
+    },
+    "Your chosen set has no sticker reserved on this device. Choose another downloaded set, or keep the envelope for later. Supplies held by another device stay reserved there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chosen set has no sticker reserved on this device. Choose another downloaded set, or keep the envelope for later. Supplies held by another device stay reserved there."
+          }
+        }
+      }
+    },
+    "Collect for your next party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collect for your next party"
+          }
+        }
+      }
+    },
+    "\\(store.points) PARTY POINTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(store.points) PARTY POINTS"
+          }
+        }
+      }
+    },
+    "A special surprise at \\(next.threshold) points": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A special surprise at \\(next.threshold) points"
+          }
+        }
+      }
+    },
+    "Your showcase is full of sparkle. Your points keep growing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your showcase is full of sparkle. Your points keep growing."
+          }
+        }
+      }
+    },
+    "A little surprise is waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A little surprise is waiting"
+          }
+        }
+      }
+    },
+    "Open a surprise ✦": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a surprise ✦"
+          }
+        }
+      }
+    },
+    "YOUR FAVOURITES": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR FAVOURITES"
+          }
+        }
+      }
+    },
+    "Drag to arrange your little collection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to arrange your little collection."
+          }
+        }
+      }
+    },
+    "\\(selected.stickers.filter { owned.contains($0.id) }.count) of 8 collected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(selected.stickers.filter { owned.contains($0.id) }.count) of 8 collected"
+          }
+        }
+      }
+    },
+    "A surprise to discover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A surprise to discover"
+          }
+        }
+      }
+    },
+    "Close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "THE HOUSEHOLD SHOWCASE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "THE HOUSEHOLD SHOWCASE"
+          }
+        }
+      }
+    },
+    "Yours · \\(item.threshold) points": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yours · \\(item.threshold) points"
+          }
+        }
+      }
+    },
+    "Favourite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourite"
+          }
+        }
+      }
+    },
+    "A special surprise at \\(item.threshold) points": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A special surprise at \\(item.threshold) points"
+          }
+        }
+      }
+    },
+    "STARTER KEEPSAKES": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STARTER KEEPSAKES"
+          }
+        }
+      }
+    },
+    "Placed in your household album. Yours to keep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placed in your household album. Yours to keep."
+          }
+        }
+      }
+    },
+    "Lovely! →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lovely! →"
+          }
+        }
+      }
+    },
+    "Skip reveal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip reveal"
+          }
+        }
+      }
+    },
+    "Your current set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your current set"
+          }
+        }
+      }
+    },
+    "Reveal sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal sound"
+          }
+        }
+      }
+    },
+    "Gentle reveal haptics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle reveal haptics"
+          }
+        }
+      }
+    },
+    "These choices save automatically on this device. Collected stickers belong to the household.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These choices save automatically on this device. Collected stickers belong to the household."
+          }
+        }
+      }
+    },
+    "Your collection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your collection"
+          }
+        }
+      }
+    },
+    "Return unused stickers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return unused stickers"
+          }
+        }
+      }
+    },
+    "Each phone saves a few distinct surprises for offline parties. Returning unused ones makes them available to your other devices.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each phone saves a few distinct surprises for offline parties. Returning unused ones makes them available to your other devices."
+          }
+        }
+      }
+    },
+    "Recover stickers from other device \\(index + 1)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover stickers from other device \\(index + 1)"
+          }
+        }
+      }
+    },
+    "Use recovery when a device is unavailable. Its reserved stickers become recovered household items, with no work or points added.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use recovery when a device is unavailable. Its reserved stickers become recovered household items, with no work or points added."
+          }
+        }
+      }
+    },
+    "Downloaded surprises": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded surprises"
+          }
+        }
+      }
+    },
+    "Recover household stickers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover household stickers"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Recovered stickers keep their identities. If the old device reconnects, it will reconcile the same items. An offline contribution that never synced can only be recovered from that device’s saved data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovered stickers keep their identities. If the old device reconnects, it will reconcile the same items. An offline contribution that never synced can only be recovered from that device’s saved data."
+          }
+        }
+      }
+    },
+    "Parties stay on this device until you connect a household in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parties stay on this device until you connect a household in Settings."
+          }
+        }
+      }
+    },
+    "IN PROGRESS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IN PROGRESS"
+          }
+        }
+      }
+    },
+    "YOUR GROUPS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR GROUPS"
+          }
+        }
+      }
+    },
+    "New group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New group"
+          }
+        }
+      }
+    },
+    "Add a group of tasks you like to do together. Each start makes a new run.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a group of tasks you like to do together. Each start makes a new run."
+          }
+        }
+      }
+    },
+    "RECENT HISTORY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECENT HISTORY"
+          }
+        }
+      }
+    },
+    "Household sync is in progress. You can retry when it finishes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Household sync is in progress. You can retry when it finishes."
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "YOUR NAME FOR SHARED PARTIES": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR NAME FOR SHARED PARTIES"
+          }
+        }
+      }
+    },
+    "Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Saved on this device. It appears beside tasks you complete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved on this device. It appears beside tasks you complete."
+          }
+        }
+      }
+    },
+    "Join or resume ›": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join or resume ›"
+          }
+        }
+      }
+    },
+    "Started by \\(party.starter.name) · \\(done) of \\(party.items.count) done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started by \\(party.starter.name) · \\(done) of \\(party.items.count) done"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Some tasks are no longer available. Edit this group before starting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some tasks are no longer available. Edit this group before starting."
+          }
+        }
+      }
+    },
+    "Suggested extra weekly cleaning tasks: floor trash, floor items, and upstairs floors. Edit these proposals to suit your home.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested extra weekly cleaning tasks: floor trash, floor items, and upstairs floors. Edit these proposals to suit your home."
+          }
+        }
+      }
+    },
+    "Open active party · \\(running.effectiveCompletions.count) of \\(running.items.count) done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open active party · \\(running.effectiveCompletions.count) of \\(running.items.count) done"
+          }
+        }
+      }
+    },
+    "Start \\(template.name)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start \\(template.name)"
+          }
+        }
+      }
+    },
+    "Start with smaller pieces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with smaller pieces"
+          }
+        }
+      }
+    },
+    "\\(party.effectiveCompletions.count) of \\(party.items.count) tasks · \\((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(party.effectiveCompletions.count) of \\(party.items.count) tasks · \\((party.endedAt ?? party.startedAt).formatted(date: .abbreviated, time: .shortened))"
+          }
+        }
+      }
+    },
+    "Run it again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run it again"
+          }
+        }
+      }
+    },
+    "Group name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group name"
+          }
+        }
+      }
+    },
+    "Remove ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove "
+          }
+        }
+      }
+    },
+    "Remove group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove group"
+          }
+        }
+      }
+    },
+    "Tasks remain available on their own. Each party keeps the task snapshot it started with.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks remain available on their own. Each party keeps the task snapshot it started with."
+          }
+        }
+      }
+    },
+    "Save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Started by \\(party.starter.name)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started by \\(party.starter.name)"
+          }
+        }
+      }
+    },
+    "\\(party.effectiveCompletions.count) / \\(party.items.count) done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(party.effectiveCompletions.count) / \\(party.items.count) done"
+          }
+        }
+      }
+    },
+    "YOUR NAME FOR THIS PARTY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR NAME FOR THIS PARTY"
+          }
+        }
+      }
+    },
+    "Join this party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join this party"
+          }
+        }
+      }
+    },
+    "Invite privately in Messages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite privately in Messages"
+          }
+        }
+      }
+    },
+    "THE CHECKLIST": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "THE CHECKLIST"
+          }
+        }
+      }
+    },
+    "End this party early": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End this party early"
+          }
+        }
+      }
+    },
+    "End party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End party"
+          }
+        }
+      }
+    },
+    "Keep going": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep going"
+          }
+        }
+      }
+    },
+    "The household changed. Return to Task groups and refresh the current list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household changed. Return to Task groups and refresh the current list."
+          }
+        }
+      }
+    },
+    "Done by \\(check.member.name) · \\(check.completedAt.formatted(date: .abbreviated, time: .shortened))": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done by \\(check.member.name) · \\(check.completedAt.formatted(date: .abbreviated, time: .shortened))"
+          }
+        }
+      }
+    },
+    "Paused here — step \\(pause.stepIndex + 1) of \\(max(1, item.steps.count)), by \\(pauseMemberName ?? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused here — step \\(pause.stepIndex + 1) of \\(max(1, item.steps.count)), by \\(pauseMemberName ?? "
+          }
+        }
+      }
+    },
+    "First: \\(item.firstAction)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First: \\(item.firstAction)"
+          }
+        }
+      }
+    },
+    "\\(index + 1). \\(step)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(index + 1). \\(step)"
+          }
+        }
+      }
+    },
+    "Pause here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause here"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        }
+      }
+    },
+    "Undo my tick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo my tick"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Back to the party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the party"
+          }
+        }
+      }
+    },
+    "\\(tally.count) \\(tally.count == 1 ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(tally.count) \\(tally.count == 1 ? "
+          }
+        }
+      }
+    },
+    "We cleaned together.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We cleaned together."
+          }
+        }
+      }
+    },
+    "GROUP PARTIES IN PROGRESS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GROUP PARTIES IN PROGRESS"
+          }
+        }
+      }
+    },
+    "\\(party.name) · \\(party.effectiveCompletions.count) of \\(party.items.count) done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(party.name) · \\(party.effectiveCompletions.count) of \\(party.items.count) done"
+          }
+        }
+      }
+    },
+    "Home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
+    "Tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks"
+          }
+        }
+      }
+    },
+    "Collection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Household changes are paused safely. Open Settings to finish or recover the connection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Household changes are paused safely. Open Settings to finish or recover the connection."
+          }
+        }
+      }
+    },
+    "Notice something? Pop it here…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notice something? Pop it here…"
+          }
+        }
+      }
+    },
+    "Add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "CHOOSE YOUR PARTY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHOOSE YOUR PARTY"
+          }
+        }
+      }
+    },
+    "Party length": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party length"
+          }
+        }
+      }
+    },
+    "\\($0) min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\($0) min"
+          }
+        }
+      }
+    },
+    "About \\(minutes) minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About \\(minutes) minutes"
+          }
+        }
+      }
+    },
+    "A mix of small jobs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mix of small jobs"
+          }
+        }
+      }
+    },
+    "Right now, I can do…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right now, I can do…"
+          }
+        }
+      }
+    },
+    "YOUR MIX · ABOUT \\(plan.items.reduce(0) { $0 + $1.estimateMinutes }) MIN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR MIX · ABOUT \\(plan.items.reduce(0) { $0 + $1.estimateMinutes }) MIN"
+          }
+        }
+      }
+    },
+    "Tiny start · 2 minutes. Stop when enough feels enough.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny start · 2 minutes. Stop when enough feels enough."
+          }
+        }
+      }
+    },
+    "Let’s party  ♪": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let’s party  ♪"
+          }
+        }
+      }
+    },
+    "Choose your own task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your own task"
+          }
+        }
+      }
+    },
+    "Start a smaller piece · \\(item.title)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a smaller piece · \\(item.title)"
+          }
+        }
+      }
+    },
+    "Just one small thing · 2 minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just one small thing · 2 minutes"
+          }
+        }
+      }
+    },
+    "No piece fits this choice yet. Try another duration or edit a small piece in Tasks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No piece fits this choice yet. Try another duration or edit a small piece in Tasks."
+          }
+        }
+      }
+    },
+    "Show all effort levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all effort levels"
+          }
+        }
+      }
+    },
+    "Pick up where you left off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick up where you left off"
+          }
+        }
+      }
+    },
+    "Your earlier time is already counted. This starts a fresh timer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your earlier time is already counted. This starts a fresh timer."
+          }
+        }
+      }
+    },
+    "Continue this →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue this →"
+          }
+        }
+      }
+    },
+    "Your kind of party. Music, a podcast, or a little quiet. You choose.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your kind of party. Music, a podcast, or a little quiet. You choose."
+          }
+        }
+      }
+    },
+    "Guests in ten minutes →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests in ten minutes →"
+          }
+        }
+      }
+    },
+    "Basket review and clean-along →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basket review and clean-along →"
+          }
+        }
+      }
+    },
+    "Welcome back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome back."
+          }
+        }
+      }
+    },
+    "No catching up. Just one small thing, if you'd like it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No catching up. Just one small thing, if you'd like it."
+          }
+        }
+      }
+    },
+    "Start this small piece": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start this small piece"
+          }
+        }
+      }
+    },
+    "Choose something else": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose something else"
+          }
+        }
+      }
+    },
+    "Want to make this place more yours?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Want to make this place more yours?"
+          }
+        }
+      }
+    },
+    "Set up my home →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up my home →"
+          }
+        }
+      }
+    },
+    "SUGGESTED FOR YOU": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SUGGESTED FOR YOU"
+          }
+        }
+      }
+    },
+    "About \\(item.estimateMinutes) min · \\(item.scope == .full ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About \\(item.estimateMinutes) min · \\(item.scope == .full ? "
+          }
+        }
+      }
+    },
+    "First: \\(item.firstAction.isEmpty ? (item.steps.first ?? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First: \\(item.firstAction.isEmpty ? (item.steps.first ?? "
+          }
+        }
+      }
+    },
+    "Finish line: \\(item.stoppingPoint.isEmpty ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish line: \\(item.stoppingPoint.isEmpty ? "
+          }
+        }
+      }
+    },
+    "\\(index + 1).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(index + 1)."
+          }
+        }
+      }
+    },
+    "Your chosen time is here. Finish here or keep going — either is welcome.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chosen time is here. Finish here or keep going — either is welcome."
+          }
+        }
+      }
+    },
+    "Finish here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish here"
+          }
+        }
+      }
+    },
+    "YOUR CURRENT JOB · \\(item.scope == .full ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR CURRENT JOB · \\(item.scope == .full ? "
+          }
+        }
+      }
+    },
+    "Skip \\(item.title) for now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip \\(item.title) for now"
+          }
+        }
+      }
+    },
+    "Finish here saves your time without marking unfinished work complete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish here saves your time without marking unfinished work complete."
+          }
+        }
+      }
+    },
+    "TIME GIVEN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME GIVEN"
+          }
+        }
+      }
+    },
+    "\\(session.work.filter(\\.completed).count)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(session.work.filter(\\.completed).count)"
+          }
+        }
+      }
+    },
+    "PIECES DONE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIECES DONE"
+          }
+        }
+      }
+    },
+    "\\(work.title) · \\(work.completed ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(work.title) · \\(work.completed ? "
+          }
+        }
+      }
+    },
+    "✦ \\(session.pointsEarned) party points earned!": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✦ \\(session.pointsEarned) party points earned!"
+          }
+        }
+      }
+    },
+    "A new sticker: \\(sticker.title)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new sticker: \\(sticker.title)"
+          }
+        }
+      }
+    },
+    "Placed in your shared album. Yours to keep.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placed in your shared album. Yours to keep."
+          }
+        }
+      }
+    },
+    "A sticker envelope is saved in the Collection tab.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sticker envelope is saved in the Collection tab."
+          }
+        }
+      }
+    },
+    "Back to home →": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to home →"
+          }
+        }
+      }
+    },
+    "Task groups · start a shared checklist": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task groups · start a shared checklist"
+          }
+        }
+      }
+    },
+    "Noted for later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted for later"
+          }
+        }
+      }
+    },
+    "Convert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert"
+          }
+        }
+      }
+    },
+    "Edit and convert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit and convert"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss"
+          }
+        }
+      }
+    },
+    "Light physical effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light physical effort"
+          }
+        }
+      }
+    },
+    "\\(task.priority.title) priority · \\(task.frequencyDays.map { PartyLogic.rhythmTitle($0) } ?? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(task.priority.title) priority · \\(task.frequencyDays.map { PartyLogic.rhythmTitle($0) } ?? "
+          }
+        }
+      }
+    },
+    "Effort: \\(task.effort.title)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort: \\(task.effort.title)"
+          }
+        }
+      }
+    },
+    "Last full done: \\(schedule.lastCompletedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last full done: \\(schedule.lastCompletedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "
+          }
+        }
+      }
+    },
+    "Next suggested: \\(schedule.nextSuggestedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next suggested: \\(schedule.nextSuggestedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "
+          }
+        }
+      }
+    },
+    "Household average: \\(PartyLogic.clock(average)) · \\(whole.count) completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Household average: \\(PartyLogic.clock(average)) · \\(whole.count) completed"
+          }
+        }
+      }
+    },
+    "No whole-job timing yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No whole-job timing yet"
+          }
+        }
+      }
+    },
+    "Small piece average: \\(PartyLogic.clock(average)) · \\(piece.count) completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small piece average: \\(PartyLogic.clock(average)) · \\(piece.count) completed"
+          }
+        }
+      }
+    },
+    "Small piece timing is not available for the current estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small piece timing is not available for the current estimate"
+          }
+        }
+      }
+    },
+    "Tap + to add your first task.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap + to add your first task."
+          }
+        }
+      }
+    },
+    "Add task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add task"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
+    "Task name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task name"
+          }
+        }
+      }
+    },
+    "Priority": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priority"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        }
+      }
+    },
+    "Low": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        }
+      }
+    },
+    "High": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        }
+      }
+    },
+    "Repeat regularly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat regularly"
+          }
+        }
+      }
+    },
+    "Rhythm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhythm"
+          }
+        }
+      }
+    },
+    "These are gentle rhythms, not deadlines. A suggestion appears when the time has passed — nothing is ever overdue here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These are gentle rhythms, not deadlines. A suggestion appears when the time has passed — nothing is ever overdue here."
+          }
+        }
+      }
+    },
+    "Party icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party icon"
+          }
+        }
+      }
+    },
+    "Small piece title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small piece title"
+          }
+        }
+      }
+    },
+    "Party-sized pieces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party-sized pieces"
+          }
+        }
+      }
+    },
+    "A whole job and a small piece have separate completion averages. Three matching completions can inform an estimate; your edited estimate takes precedence.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A whole job and a small piece have separate completion averages. Three matching completions can inform an estimate; your edited estimate takes precedence."
+          }
+        }
+      }
+    },
+    "Whole job first action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole job first action"
+          }
+        }
+      }
+    },
+    "Whole job stopping point": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole job stopping point"
+          }
+        }
+      }
+    },
+    "Small piece first action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small piece first action"
+          }
+        }
+      }
+    },
+    "Small piece stopping point": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small piece stopping point"
+          }
+        }
+      }
+    },
+    "Use a physical first step and a visible finish line. Leaving guidance empty uses your existing steps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a physical first step and a visible finish line. Leaving guidance empty uses your existing steps."
+          }
+        }
+      }
+    },
+    "Effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort"
+          }
+        }
+      }
+    },
+    "Optional tags, separated by commas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional tags, separated by commas"
+          }
+        }
+      }
+    },
+    "Use my whole-job planning time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my whole-job planning time"
+          }
+        }
+      }
+    },
+    "Use my small-piece planning time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my small-piece planning time"
+          }
+        }
+      }
+    },
+    "Saved with this task on this device. Household observations stay visible and unchanged. Turn off to use the shared estimate again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved with this task on this device. Household observations stay visible and unchanged. Turn off to use the shared estimate again."
+          }
+        }
+      }
+    },
+    "Done · not timed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done · not timed"
+          }
+        }
+      }
+    },
+    "Complete again · without timing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete again · without timing"
+          }
+        }
+      }
+    },
+    "Undo pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo pause"
+          }
+        }
+      }
+    },
+    "Not this cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not this cycle"
+          }
+        }
+      }
+    },
+    "Pause this one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause this one"
+          }
+        }
+      }
+    },
+    "Task history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task history"
+          }
+        }
+      }
+    },
+    "Delete task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete task"
+          }
+        }
+      }
+    },
+    "Unfinished contributions: \\(PartyLogic.clock(stats.contributionSeconds))": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfinished contributions: \\(PartyLogic.clock(stats.contributionSeconds))"
+          }
+        }
+      }
+    },
+    "Your first party is still ahead. There’s no rush.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first party is still ahead. There’s no rush."
+          }
+        }
+      }
+    },
+    "\\(work.scope == .full ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(work.scope == .full ? "
+          }
+        }
+      }
+    },
+    "Undo completion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo completion"
+          }
+        }
+      }
+    },
+    "Excluded from planning averages · completion and time kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluded from planning averages · completion and time kept"
+          }
+        }
+      }
+    },
+    "Include this timing again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include this timing again"
+          }
+        }
+      }
+    },
+    "Exclude timing from estimates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclude timing from estimates"
+          }
+        }
+      }
+    },
+    "Use for an interrupted sample. Completion, recorded time and rewards stay unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use for an interrupted sample. Completion, recorded time and rewards stay unchanged."
+          }
+        }
+      }
+    },
+    "\\(PartyLogic.clock(session.elapsedSeconds)) time given · \\(store.sessions.first(where: { $0.id == session.id })?.pointsEarned ?? session.pointsEarned) points": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(PartyLogic.clock(session.elapsedSeconds)) time given · \\(store.sessions.first(where: { $0.id == session.id })?.pointsEarned ?? session.pointsEarned) points"
+          }
+        }
+      }
+    },
+    "5 party points · timing averages unchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 party points · timing averages unchanged"
+          }
+        }
+      }
+    },
+    "Saved in shared party history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved in shared party history"
+          }
+        }
+      }
+    },
+    "The task’s completion status will be corrected. Your earned stickers and party points stay yours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task’s completion status will be corrected. Your earned stickers and party points stay yours."
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "Save my setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save my setup"
+          }
+        }
+      }
+    },
+    "Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Open household invitation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open household invitation"
+          }
+        }
+      }
+    },
+    "Set up my first party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up my first party"
+          }
+        }
+      }
+    },
+    "Quick start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick start"
+          }
+        }
+      }
+    },
+    "\\(starterIntervals.count) starter tasks selected. Add and edit chores any time in Tasks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(starterIntervals.count) starter tasks selected. Add and edit chores any time in Tasks."
+          }
+        }
+      }
+    },
+    "Your current task list is ready to use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your current task list is ready to use."
+          }
+        }
+      }
+    },
+    "Suggested rhythm for \\(task.name)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested rhythm for \\(task.name)"
+          }
+        }
+      }
+    },
+    "\\(option) min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(option) min"
+          }
+        }
+      }
+    },
+    "Quiet rewards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet rewards"
+          }
+        }
+      }
+    },
+    "Quiet rewards still save your stickers and points.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet rewards still save your stickers and points."
+          }
+        }
+      }
+    },
+    "Go to Home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to Home"
+          }
+        }
+      }
+    },
+    "FIRST SUGGESTION": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FIRST SUGGESTION"
+          }
+        }
+      }
+    },
+    "About \\(item.estimateMinutes) min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About \\(item.estimateMinutes) min"
+          }
+        }
+      }
+    },
+    "Ideas: clear a seat or table space, collect dishes and rubbish, open a walking route, then choose any urgent mess that matters to you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideas: clear a seat or table space, collect dishes and rubbish, open a walking route, then choose any urgent mess that matters to you."
+          }
+        }
+      }
+    },
+    "Reset name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset name"
+          }
+        }
+      }
+    },
+    "Time budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time budget"
+          }
+        }
+      }
+    },
+    "\\($0) minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\($0) minutes"
+          }
+        }
+      }
+    },
+    "Scope for \\(task.name)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scope for \\(task.name)"
+          }
+        }
+      }
+    },
+    "Whole job": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole job"
+          }
+        }
+      }
+    },
+    "Small piece": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small piece"
+          }
+        }
+      }
+    },
+    "Whole job done for now · not repeated in this reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole job done for now · not repeated in this reset"
+          }
+        }
+      }
+    },
+    "Larger than this budget. The reset will try its small piece, or leave it for later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larger than this budget. The reset will try its small piece, or leave it for later."
+          }
+        }
+      }
+    },
+    "About \\(store.estimate(task, scope: item.scope)) minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About \\(store.estimate(task, scope: item.scope)) minutes"
+          }
+        }
+      }
+    },
+    "Task no longer available · skipped when starting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task no longer available · skipped when starting"
+          }
+        }
+      }
+    },
+    "Add a task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a task"
+          }
+        }
+      }
+    },
+    "Choose a task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a task"
+          }
+        }
+      }
+    },
+    "Add selected task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add selected task"
+          }
+        }
+      }
+    },
+    "Save reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save reset"
+          }
+        }
+      }
+    },
+    "Save your changes to update the preview and enable Start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes to update the preview and enable Start."
+          }
+        }
+      }
+    },
+    "Drag with Edit, or use VoiceOver reorder actions. Deleted tasks and work done for now stay visible here but do not become false completions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag with Edit, or use VoiceOver reorder actions. Deleted tasks and work done for now stay visible here but do not become false completions."
+          }
+        }
+      }
+    },
+    "This preview uses your saved reset. Save edits above to update it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This preview uses your saved reset. Save edits above to update it."
+          }
+        }
+      }
+    },
+    "Nothing fits this reset right now. Choose another piece or adjust the saved budget.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing fits this reset right now. Choose another piece or adjust the saved budget."
+          }
+        }
+      }
+    },
+    "\\(item.title) · \\(item.scope == .full ? ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(item.title) · \\(item.scope == .full ? "
+          }
+        }
+      }
+    },
+    "Start saved reset · \\(plan.minutes) minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start saved reset · \\(plan.minutes) minutes"
+          }
+        }
+      }
+    },
+    "Tiny reset · 2 minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny reset · 2 minutes"
+          }
+        }
+      }
+    },
+    "Each start freezes its sequence. Skip, pause or finish here any time; unfinished work stays unfinished.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each start freezes its sequence. Skip, pause or finish here any time; unfinished work stays unfinished."
+          }
+        }
+      }
+    },
+    "A basket review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A basket review"
+          }
+        }
+      }
+    },
+    "Choose one recurring category. Group it, choose an easy-to-reach home using what you already have, try it, then review whether it helps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose one recurring category. Group it, choose an easy-to-reach home using what you already have, try it, then review whether it helps."
+          }
+        }
+      }
+    },
+    "Optional sorting prompts: rubbish, dishes, laundry, things with a home, things still needing a home. You can stop after one category.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional sorting prompts: rubbish, dishes, laundry, things with a home, things still needing a home. You can stop after one category."
+          }
+        }
+      }
+    },
+    "Finish line: one category has a trial home. No storage purchase or perfect room required.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish line: one category has a trial home. No storage purchase or perfect room required."
+          }
+        }
+      }
+    },
+    "Make an editable basket-review task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make an editable basket-review task"
+          }
+        }
+      }
+    },
+    "Clean alongside someone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean alongside someone"
+          }
+        }
+      }
+    },
+    "An optional in-person usability experiment: agree a comfortable start time, then each choose your own task and timer on your own device. Silence is welcome.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An optional in-person usability experiment: agree a comfortable start time, then each choose your own task and timer on your own device. Silence is welcome."
+          }
+        }
+      }
+    },
+    "Say whether a check-in would help. Each person can pause or stop independently; nobody needs to match the other's pace.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say whether a check-in would help. Each person can pause or stop independently; nobody needs to match the other's pace."
+          }
+        }
+      }
+    },
+    "The app does not detect whether someone else is cleaning. There is no partner tracking, activity notification, remote presence or extra reward.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app does not detect whether someone else is cleaning. There is no partner tracking, activity notification, remote presence or extra reward."
+          }
+        }
+      }
+    },
+    "Afterwards, ask: did starting together help? Keep it only if it felt useful.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afterwards, ask: did starting together help? Keep it only if it felt useful."
+          }
+        }
+      }
+    },
+    "Your saved household could not be read, so a normal household export is unavailable. You can save a recovery file containing the original bytes. The file may be unreadable; retain it for recovery.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved household could not be read, so a normal household export is unavailable. You can save a recovery file containing the original bytes. The file may be unreadable; retain it for recovery."
+          }
+        }
+      }
+    },
+    "Prepare unreadable household recovery file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare unreadable household recovery file"
+          }
+        }
+      }
+    },
+    "Your saved household could not be read, so a normal household export is unavailable. The file could not be opened to copy its original bytes. Keep this device unchanged while you seek recovery.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved household could not be read, so a normal household export is unavailable. The file could not be opened to copy its original bytes. Keep this device unchanged while you seek recovery."
+          }
+        }
+      }
+    },
+    "Prepare a copy of my household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare a copy of my household"
+          }
+        }
+      }
+    },
+    "Disconnect this device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect this device"
+          }
+        }
+      }
+    },
+    "Leave shared household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave shared household"
+          }
+        }
+      }
+    },
+    "Stop sharing my household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop sharing my household"
+          }
+        }
+      }
+    },
+    "Delete owned cloud household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete owned cloud household"
+          }
+        }
+      }
+    },
+    "Clear this local list and start fresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear this local list and start fresh"
+          }
+        }
+      }
+    },
+    "Wrap up your party before most household changes. Recovering a damaged connection offers a separate backup and reset.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap up your party before most household changes. Recovering a damaged connection offers a separate backup and reset."
+          }
+        }
+      }
+    },
+    "Retained local backups (\\(backups.count))": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retained local backups (\\(backups.count))"
+          }
+        }
+      }
+    },
+    "A copy is kept before joining, leaving or clearing a list. These backups stay on this device and are not uploaded as a new household. Exports you saved elsewhere are separate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A copy is kept before joining, leaving or clearing a list. These backups stay on this device and are not uploaded as a new household. Exports you saved elsewhere are separate."
+          }
+        }
+      }
+    },
+    "Delete this local backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this local backup"
+          }
+        }
+      }
+    },
+    "Your data and household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data and household"
+          }
+        }
+      }
+    },
+    "Export before deleting. Disconnect works locally while offline; leaving or cloud deletion needs a connection. Other people's downloaded copies and your exported files may remain. No separate Cleaning Party account is created.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export before deleting. Disconnect works locally while offline; leaving or cloud deletion needs a connection. Other people's downloaded copies and your exported files may remain. No separate Cleaning Party account is created."
+          }
+        }
+      }
+    },
+    "Delete backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete backup"
+          }
+        }
+      }
+    },
+    "Keep backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep backup"
+          }
+        }
+      }
+    },
+    "This removes only the selected backup on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes only the selected backup on this device."
+          }
+        }
+      }
+    },
+    "Wrap-ups celebrate…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap-ups celebrate…"
+          }
+        }
+      }
+    },
+    "This choice applies to the whole household. Sound and reminder choices stay on each device. Names and tasks follow the order they happened — never a ranking.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This choice applies to the whole household. Sound and reminder choices stay on each device. Names and tasks follow the order they happened — never a ranking."
+          }
+        }
+      }
+    },
+    "Done together": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done together"
+          }
+        }
+      }
+    },
+    "Getting comfortable with Cleaning Party": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting comfortable with Cleaning Party"
+          }
+        }
+      }
+    },
+    "Version \\(Bundle.main.object(forInfoDictionaryKey: ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version \\(Bundle.main.object(forInfoDictionaryKey: "
+          }
+        }
+      }
+    },
+    "Choose a party size, try the suggested first action or choose another. Make it smaller offers a piece of a job. A piece counts as a real contribution without completing its whole parent task.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a party size, try the suggested first action or choose another. Make it smaller offers a piece of a job. A piece counts as a real contribution without completing its whole parent task."
+          }
+        }
+      }
+    },
+    "Pause when you take a break. Cleaning continues to count while the app is in the background or you open your music. Finish here records the active time you gave; a timer never marks unfinished work complete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause when you take a break. Cleaning continues to count while the app is in the background or you open your music. Finish here records the active time you gave; a timer never marks unfinished work complete."
+          }
+        }
+      }
+    },
+    "Measured averages are pooled across this household. Full jobs and small pieces have separate samples. A task tick records Completed · not timed and never changes the average. You can exclude an interrupted sample from estimates without removing its completion or rewards. Automatic estimates use at least three eligible samples; your planning override is local to this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured averages are pooled across this household. Full jobs and small pieces have separate samples. A task tick records Completed · not timed and never changes the average. You can exclude an interrupted sample from estimates without removing its completion or rewards. Automatic estimates use at least three eligible samples; your planning override is local to this device."
+          }
+        }
+      }
+    },
+    "Time given or a completed task earns an envelope. Multiple jobs in one party earn one ordinary envelope. Points accumulate and are never spent. Points thank the work you did, never how long it took. Quiet rewards, sound, haptics and motion are your choices, and you can hide points entirely in Your pace and senses. There are no streaks or deadlines for collections.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time given or a completed task earns an envelope. Multiple jobs in one party earn one ordinary envelope. Points accumulate and are never spent. Points thank the work you did, never how long it took. Quiet rewards, sound, haptics and motion are your choices, and you can hide points entirely in Your pace and senses. There are no streaks or deadlines for collections."
+          }
+        }
+      }
+    },
+    "Guest reset is your editable plan, not a guarantee or a cleanliness standard. Choose a useful place to stop. Starter methods and frequencies are suggestions; match products and methods to your surfaces. Built with ADHD and low-energy days in mind; this is a household tool, not medical advice or treatment. These are gentle rhythms, not deadlines. A suggestion appears when the time has passed — nothing is ever overdue here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest reset is your editable plan, not a guarantee or a cleanliness standard. Choose a useful place to stop. Starter methods and frequencies are suggestions; match products and methods to your surfaces. Built with ADHD and low-energy days in mind; this is a household tool, not medical advice or treatment. These are gentle rhythms, not deadlines. A suggestion appears when the time has passed — nothing is ever overdue here."
+          }
+        }
+      }
+    },
+    "Local use needs no sign-in. Shared households use Apple's iCloud and require iCloud access. Tasks, timing history and earned collections are visible to household members. Personal reminder, timer and audio settings stay on this device. Use Settings to export, disconnect, leave or delete an owned household.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local use needs no sign-in. Shared households use Apple's iCloud and require iCloud access. Tasks, timing history and earned collections are visible to household members. Personal reminder, timer and audio settings stay on this device. Use Settings to export, disconnect, leave or delete an owned household."
+          }
+        }
+      }
+    },
+    "Recover this device's connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover this device's connection"
+          }
+        }
+      }
+    },
+    "Makes a local backup of your household and damaged connection before offering a local reset. Cloud membership is unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makes a local backup of your household and damaged connection before offering a local reset. Cloud membership is unchanged."
+          }
+        }
+      }
+    },
+    "Retry household change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry household change"
+          }
+        }
+      }
+    },
+    "Connect or create my household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect or create my household"
+          }
+        }
+      }
+    },
+    "Uses your iCloud account. If this account already has a household, it will replace this device's trial list. A local copy is kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses your iCloud account. If this account already has a household, it will replace this device's trial list. A local copy is kept."
+          }
+        }
+      }
+    },
+    "Sync now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync now"
+          }
+        }
+      }
+    },
+    "Invite or manage household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite or manage household"
+          }
+        }
+      }
+    },
+    "Join invited household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join invited household"
+          }
+        }
+      }
+    },
+    "Wrap up your active party before joining. Your current timer stays here until then.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap up your active party before joining. Your current timer stays here until then."
+          }
+        }
+      }
+    },
+    "Tasks, groups, party names, timings and history are shared. Your timer, reminders and audio choices stay on this device. Refreshes on opening and every 30 seconds, with faster checks during a group party. Use Sync now for a fresh update.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks, groups, party names, timings and history are shared. Your timer, reminders and audio choices stay on this device. Refreshes on opening and every 30 seconds, with faster checks during a group party. Use Sync now for a fresh update."
+          }
+        }
+      }
+    },
+    "Join household": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join household"
+          }
+        }
+      }
+    },
+    "Back up and reset this device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back up and reset this device"
+          }
+        }
+      }
+    },
+    "A complete local copy, including your current party, and a copy of the damaged connection have been saved. This resets this device to a fresh local list. Any active or paused party will end without being added to history or earning time or rewards. Cloud membership is unchanged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A complete local copy, including your current party, and a copy of the damaged connection have been saved. This resets this device to a fresh local list. Any active or paused party will end without being added to history or earning time or rewards. Cloud membership is unchanged."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

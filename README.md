@@ -45,7 +45,7 @@ finished party can be re-run in one tap.
   artwork.
 - `Config/` — entitlements, Info.plists, privacy manifests and the CloudKit
   collections schema (`CollectionsSchema.md`).
-- `Tests/` — the SwiftPM unit/logic test suite (117 tests).
+- `Tests/` — the SwiftPM unit/logic test suite.
 - `UITests/` — UI tests.
 - `Package.swift` — SwiftPM package for the core logic and its tests.
 - `project.yml` — the XcodeGen spec the committed `CleaningParty.xcodeproj`

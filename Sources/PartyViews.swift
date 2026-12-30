@@ -458,7 +458,7 @@ struct CelebrationView: View {
                         Text("Placed in your shared album. Yours to keep.").font(.caption).foregroundStyle(.secondary)
                     }.frame(maxWidth: .infinity).partyCard().accessibilityIdentifier("partyStickerReward")
                 } else if store.rewardEvents.contains(where: { $0.id == "party-" + session.id.uuidString }) {
-                    Label("A sticker envelope is saved in Collections.", systemImage: "envelope.fill").font(.headline)
+                    Label("A sticker envelope is saved in the Collection tab.", systemImage: "envelope.fill").font(.headline)
                 }
                 Button("Back to home →") { dismiss() }.buttonStyle(PartyButtonStyle())
             }.partyPage()

@@ -76,7 +76,13 @@ struct TaskListView: View {
                         }
                     }
                 }
-                if filtered.isEmpty { ContentUnavailableView.search(text: query) }
+                if filtered.isEmpty {
+                    if query.isEmpty {
+                        ContentUnavailableView("No tasks yet", systemImage: "checklist", description: Text("Tap + to add your first task."))
+                    } else {
+                        ContentUnavailableView.search(text: query)
+                    }
+                }
                 NavigationLink("Your party history →") { PartyHistoryView() }.font(.headline)
             }.partyPage()
         }.background(PartyTheme.cream).navigationTitle("Tasks").navigationBarTitleDisplayMode(.inline)
@@ -151,7 +157,7 @@ struct TaskEditorView: View {
                     }.accessibilityIdentifier("taskRhythm")
                     Text("These are gentle rhythms, not deadlines. A suggestion appears when the time has passed — nothing is ever overdue here.").font(.caption)
                 }
-                Picker("Party icon", selection: $task.symbol) { ForEach(symbols, id: \.self) { symbol in Label(symbol.replacingOccurrences(of: ".fill", with: ""), systemImage: symbol).tag(symbol) } }
+                Picker("Party icon", selection: $task.symbol) { ForEach(symbols, id: \.self) { symbol in Label(Self.symbolTitle(symbol), systemImage: symbol).tag(symbol) } }
             }
             Section {
                 Stepper("Whole job: \(task.estimateMinutes) min", value: $task.estimateMinutes, in: 1...240).onChange(of: task.estimateMinutes) { _, _ in task.editedEstimate = true }
@@ -231,6 +237,9 @@ struct TaskEditorView: View {
             .confirmationDialog("Delete this task? Its history stays in your collection.", isPresented: $deleteConfirmation) {
                 Button("Delete task", role: .destructive) { store.delete(task); if store.notice == nil { dismiss() } }
             }
+    }
+    private static func symbolTitle(_ symbol: String) -> String {
+        ["sparkles": "Sparkles", "table.furniture.fill": "Table", "sofa.fill": "Sofa", "fork.knife": "Fork & knife", "refrigerator.fill": "Fridge", "basket.fill": "Basket", "teddybear.fill": "Teddy", "trash.fill": "Bin", "house.fill": "House", "sun.max.fill": "Sun", "washer.fill": "Washing machine"][symbol] ?? symbol.replacingOccurrences(of: ".fill", with: "").replacingOccurrences(of: ".", with: " ").capitalized
     }
 }
 

@@ -7,6 +7,7 @@ struct PartySettingsView: View {
     @EnvironmentObject private var cloud: CloudSync
     @State private var draft = PartySettings()
     @State private var reminderNotice: String?
+    @State private var audioNotice: String?
     @State private var notificationsDenied = false
     @State private var loadedDraft = false
     @FocusState private var audioURLFocused: Bool
@@ -17,6 +18,7 @@ struct PartySettingsView: View {
             PersonalPartyPreferencesSection()
             Section {
                 PartyAudioControls(draft: $draft, audioURLFocused: $audioURLFocused)
+                if let audioNotice { Text(audioNotice).font(.footnote).foregroundStyle(PartyTheme.coralText) }
             } header: { Text("Party audio") } footer: { Text("Your audio choices save as you change them. A valid http or https link opens in its app or browser.") }.disabled(store.lifecycleMutationBlocked)
             Section {
                 PartyReminderControls(draft: $draft)
@@ -51,21 +53,21 @@ struct PartySettingsView: View {
         guard settings.audio != audio else { return }
         settings.audio = audio
         store.updateSettings(settings)
-        if store.notice != nil { reminderNotice = store.notice }
+        if store.notice != nil { audioNotice = store.notice }
     }
 
     private func persistAudioURL(showValidation: Bool = false) {
         guard loadedDraft, !store.lifecycleMutationBlocked else { return }
         guard draft.audioURL.isEmpty || draft.validatedAudioURL != nil else {
-            if showValidation { reminderNotice = "Use a complete http or https link, or leave the link empty. Your last valid link is kept." }
+            if showValidation { audioNotice = "Use a complete http or https link, or leave the link empty. Your last valid link is kept." }
             return
         }
         var settings = store.settings
         guard settings.audioURL != draft.audioURL else { return }
         settings.audioURL = draft.audioURL
         store.updateSettings(settings)
-        if store.notice != nil { reminderNotice = store.notice }
-        else { reminderNotice = nil }
+        if store.notice != nil { audioNotice = store.notice }
+        else { audioNotice = nil }
     }
 
     private func persistReminderSettings() {

@@ -116,12 +116,76 @@ struct NextTaskWidgetView: View {
     }
 }
 
-@main
 struct CleaningPartyNextTaskWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: PartyWidgetConstants.kind, provider: NextTaskProvider()) { entry in NextTaskWidgetView(entry: entry) }
             .configurationDisplayName("Next little thing")
             .description("A next task, its estimated time, and a little nudge to begin.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+import ActivityKit
+
+struct PartyLiveActivityWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: PartyActivityAttributes.self) { context in
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Cleaning Party").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                    Text(context.state.stepTitle).font(.headline).lineLimit(2)
+                    Text("Step \(context.state.stepNumber) of \(context.state.totalSteps)").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                timer(context.state)
+                Button(intent: FinishPartyLiveActivityIntent()) {
+                    Text("Finish here").font(.caption.bold()).padding(.horizontal, 12).padding(.vertical, 8)
+                }.buttonStyle(.borderedProminent).tint(Color(red: 0.81, green: 0.29, blue: 0.22))
+            }.padding().activityBackgroundTint(Color(red: 0.98, green: 0.96, blue: 0.90)).activitySystemActionForegroundColor(.primary)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Image(systemName: "sparkles").foregroundStyle(.orange) }
+                DynamicIslandExpandedRegion(.center) { Text(context.state.stepTitle).font(.headline).lineLimit(1) }
+                DynamicIslandExpandedRegion(.trailing) { timer(context.state) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack { Text("Step \(context.state.stepNumber) of \(context.state.totalSteps)"); Spacer(); Button(intent: FinishPartyLiveActivityIntent()) { Label("Finish here", systemImage: "checkmark") } }
+                }
+            } compactLeading: {
+                Image(systemName: "sparkles")
+            } compactTrailing: {
+                timer(context.state)
+            } minimal: {
+                Image(systemName: "sparkles")
+            }
+        }
+    }
+
+    @ViewBuilder private func timer(_ state: PartyActivityAttributes.ContentState) -> some View {
+        if state.paused {
+            Text("Paused").font(.caption.monospacedDigit())
+        } else {
+            Text(timerInterval: Date.now...state.endDate, countsDown: true).font(.caption.monospacedDigit()).monospacedDigit()
+        }
+    }
+}
+
+@main
+struct CleaningPartyWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        CleaningPartyNextTaskWidget()
+        PartyLiveActivityWidget()
+        StartPartyControlWidget()
+    }
+}
+
+struct StartPartyControlWidget: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.aydinsareffhibbert.cleaningparty.start") {
+            ControlWidgetButton(action: StartPartyIntent()) {
+                Label("Start a party", systemImage: "sparkles")
+            }
+        }
+        .displayName("Start a party")
+        .description("Begin a small Cleaning Party session.")
     }
 }

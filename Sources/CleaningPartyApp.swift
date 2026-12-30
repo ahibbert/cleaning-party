@@ -85,6 +85,19 @@ struct CleaningPartyApp: App {
                     if phase == .active, !testing {
                         watchBridge.publishLatestSnapshot()
                         Task { await cloud.refresh() }
+                        consumePendingPartyIntent()
+                    }
+                }
+                .task { if !testing { await PartyLiveActivityBridge.reconcile(store.active) } }
+                .onChange(of: store.active) { _, active in
+                    guard !testing else { return }
+                    Task { await PartyLiveActivityBridge.reconcile(active) }
+                }
+                .task(id: scenePhase) {
+                    guard !testing, scenePhase == .active else { return }
+                    while !Task.isCancelled {
+                        consumePendingPartyIntent()
+                        do { try await Task.sleep(for: .seconds(1)) } catch { return }
                     }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .cleaningPartyInvitation)) { notification in
@@ -98,5 +111,32 @@ struct CleaningPartyApp: App {
                     }
                 }
         }
+    }
+
+    @MainActor private func consumePendingPartyIntent() {
+        guard let defaults = UserDefaults(suiteName: "group.com.aydinsareffhibbert.cleaningparty") else { return }
+        if defaults.bool(forKey: "party.intent.pendingFinish.v1") {
+            defaults.removeObject(forKey: "party.intent.pendingFinish.v1")
+            store.finish()
+        }
+        guard let requested = defaults.object(forKey: "party.intent.pendingStartMinutes.v1") as? Int else { return }
+        defaults.removeObject(forKey: "party.intent.pendingStartMinutes.v1")
+        guard store.canStartParty else { return }
+        let choices = PartySize.allCases.flatMap { size in size.minutes.filter { $0 <= requested }.map { (size, $0) } }
+            .sorted { $0.1 > $1.1 }
+        for (size, minutes) in choices {
+            let items = store.candidates(size: size, minutes: minutes)
+            guard !items.isEmpty else { continue }
+            var selected: [PartyItem] = []
+            var budget = minutes
+            for item in items where item.estimateMinutes <= budget {
+                selected.append(item)
+                budget -= item.estimateMinutes
+            }
+            guard !selected.isEmpty else { continue }
+            store.start(PartyPlan(size: size, minutes: minutes, items: selected))
+            if store.active != nil { return }
+        }
+        _ = store.startSmallestThing()
     }
 }
